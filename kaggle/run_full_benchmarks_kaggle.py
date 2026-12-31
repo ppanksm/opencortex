@@ -563,8 +563,11 @@ def main() -> None:
     ap.add_argument("--local-official", action="store_true", help="Use bundled benchmarks/official/ subsets instead of HF downloads")
     ap.add_argument("--dry-run", action="store_true", help="Validate dataset loading, prompts, grammar & config without starting llama-server")
     ap.add_argument("--prefetch-only", action="store_true", help="Download missing CUDA llama-server and GGUF weights then exit (safe before 2xT4 sharding)")
-    ap.add_argument("--gpu-probe-only", action="store_true", help="Start llama-server, verify CUDA offload + VRAM delta + grammar1 speed, then exit")
+    ap.add_argument("--gpu-probe-only", action="store_true", help="Probe CUDA configs (fa/kv), verify VRAM delta + grammar1 speed, write best_gpu_cfg.json, and exit")
     ap.add_argument("--allow-cpu-fallback", action="store_true", help="Allow continuing even if NVIDIA GPU offload verification fails")
+    ap.add_argument("--flash-attn", default="auto", choices=["on", "off", "auto"], help="Flash Attention mode for llama-server")
+    ap.add_argument("--kv-cache-type", default="q8_0", help="KV cache type (q8_0, f16, etc.; ignored when flash-attn=off)")
+    ap.add_argument("--gpu-cfg-file", default="", help="Optional JSON file produced by --gpu-probe-only to override --flash-attn/--kv-cache-type")
     ap.add_argument("--summary-tag", default="", help="Optional suffix for summary JSON/MD to avoid collisions on parallel GPUs")
     ap.add_argument("--limit", type=int, default=0, help="0 = full unmodified split")
     ap.add_argument("--resume", action="store_true", default=True)
@@ -590,6 +593,12 @@ def main() -> None:
     out_dir = Path(args.out_dir) if args.out_dir else _default_out_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
     cache_dir = out_dir / "hf_cache"
+
+    if args.gpu_cfg_file and Path(args.gpu_cfg_file).exists():
+        cfg = json.loads(Path(args.gpu_cfg_file).read_text(encoding="utf-8"))
+        args.flash_attn = str(cfg.get("flash_attn", args.flash_attn))
+        args.kv_cache_type = str(cfg.get("kv_cache_type") or "")
+        print(f"Loaded GPU cfg from {args.gpu_cfg_file}: flash_attn={args.flash_attn} kv={args.kv_cache_type or 'f16'}", flush=True)
 
     if args.merge_shards:
         merged_out = []
@@ -658,6 +667,57 @@ def main() -> None:
         print("PREFETCH OK — binaries and models ready.")
         return
 
+    def _dump_srv_logs(srv: LlamaServer, label: str, tail: int = 2500) -> str:
+        combined_txt = ""
+        for fp_name in ("log_path", "stderr_path"):
+            fp = getattr(srv, fp_name, None)
+            if fp and Path(fp).exists():
+                txt = Path(fp).read_text(encoding="utf-8", errors="replace").strip()
+                if txt:
+                    combined_txt += f"\n--- {label} ({fp_name}: {fp}) ---\n" + txt[-tail:]
+        return combined_txt
+
+    def _probe_server(srv: LlamaServer, before_vram: float, warmup_timeout: float = 120.0) -> dict[str, Any]:
+        log_txt = ""
+        if srv.log_path.exists():
+            log_txt += srv.log_path.read_text(encoding="utf-8", errors="replace")
+        err_p = getattr(srv, "stderr_path", None)
+        if err_p and Path(err_p).exists() and err_p != srv.log_path:
+            log_txt += "\n" + Path(err_p).read_text(encoding="utf-8", errors="replace")
+        interesting = [
+            ln for ln in log_txt.splitlines()
+            if any(tok in ln.lower() for tok in ("cuda", "offload", "vram", "kv buffer", "flash", "graph", "error", "failed", "warning"))
+        ]
+        print("=== LLAMA-SERVER GPU INIT LOG ===", flush=True)
+        for ln in interesting[:30]:
+            print(" ", ln[:220], flush=True)
+        after_info = inspect_gpu(mon_gpu_id)
+        after_vram = float(after_info.get("vram_used_mb", 0.0))
+        delta_vram = after_vram - float(before_vram)
+        print(
+            f"=== GPU VRAM CHECK (gpu_id={mon_gpu_id}): before={before_vram:.1f} MB after={after_vram:.1f} MB "
+            f"delta={delta_vram:.1f} MB load_time={srv.load_time_s:.2f}s ===",
+            flush=True,
+        )
+        if delta_vram < 1000.0 and not args.allow_cpu_fallback:
+            print(_dump_srv_logs(srv, "LOW_VRAM"), flush=True)
+            print("=== LDD libggml-cuda.so ===", flush=True)
+            print(inspect_cuda_ldd(llama_bin), flush=True)
+            raise RuntimeError(f"VRAM delta only {delta_vram:.1f} MB (< 1000 MB) — CPU fallback!")
+
+        probe_prompt = "Answer with ONLY the single letter (A, B).\n\nQuestion: What is 2 + 2?\nA) 3\nB) 4\nAnswer:"
+        w = chat_mcq_grammar1(srv, probe_prompt, ["A", "B"], timeout_s=warmup_timeout)
+        p1 = chat_mcq_grammar1(srv, probe_prompt.replace("2 + 2", "5 + 5").replace("3", "9").replace("4", "10"), ["A", "B"], timeout_s=30.0)
+        p2 = chat_mcq_grammar1(srv, probe_prompt.replace("2 + 2", "3 + 6").replace("3", "8").replace("4", "9"), ["A", "B"], timeout_s=30.0)
+        mean_lat = 0.5 * (p1["latency_s"] + p2["latency_s"])
+        print(
+            f"=== GPU PROBE OK: warmup={w['latency_s']:.3f}s ({w['content']}) | "
+            f"p1={p1['latency_s']:.3f}s pp={p1['prompt_per_second']:.0f}t/s tg={p1['predicted_per_second']:.1f}t/s ({p1['content']}) | "
+            f"p2={p2['latency_s']:.3f}s pp={p2['prompt_per_second']:.0f}t/s tg={p2['predicted_per_second']:.1f}t/s ({p2['content']}) ===",
+            flush=True,
+        )
+        return {"delta_vram_mb": delta_vram, "load_time_s": round(srv.load_time_s, 2), "warmup_s": round(w["latency_s"], 3), "mean_lat_s": round(mean_lat, 4), "p1_s": round(p1["latency_s"], 4), "p2_s": round(p2["latency_s"], 4), "pp_tps": round(p1["prompt_per_second"], 1)}
+
     for q in quants:
         mp = inv[q]
         if mp is None:
@@ -666,68 +726,77 @@ def main() -> None:
             mp = download_file(URLS[q], ROOT / "models" / f"Nanbeige4.3-3B-{q}.gguf")
 
         if gpu.get("available") and ngl > 0:
+            cuda_env_vars = {k: v for k, v in os.environ.items() if "CUDA" in k.upper() or "NVIDIA" in k.upper()}
+            print("CUDA env:", json.dumps(cuda_env_vars), flush=True)
             devs = verify_cuda_devices(llama_bin)
             print(f"=== CUDA DEVICE CHECK (gpu_id={mon_gpu_id}) ===\n{devs}", flush=True)
 
+        if args.gpu_probe_only:
+            # Test safe f16 first, then Flash Attention f16, then Flash Attention + q8_0 KV; pick fastest working config!
+            candidates = [
+                ("safe_f16", "off", None, 120.0),
+                ("fa_f16", "on", None, 60.0),
+                ("fa_q8", "on", "q8_0", 60.0),
+            ]
+            results: list[dict[str, Any]] = []
+            for label, fa_mode, kv_type, w_to in candidates:
+                print(f"\n>>> PROBING CONFIG [{label}]: flash_attn={fa_mode} kv={kv_type or 'f16'} <<<", flush=True)
+                before_vram = inspect_gpu(mon_gpu_id).get("vram_used_mb", 0.0) if gpu.get("available") else 0.0
+                psrv = LlamaServer(
+                    f"probe_{label}_{mon_gpu_id}", mp, args.port,
+                    ctx_size=args.ctx, threads=4, kv_cache_type=kv_type,
+                    n_gpu_layers=ngl, binary_path=llama_bin,
+                    extra_args=["-b", "512", "-ub", "256", "-np", "1"],
+                    verbose_log=True, flash_attn=fa_mode,
+                )
+                try:
+                    psrv.start(timeout_s=150.0)
+                    metrics = _probe_server(psrv, before_vram, warmup_timeout=w_to)
+                    if metrics["mean_lat_s"] > 2.5:
+                        print(f"  [{label}] TOO SLOW: {metrics['mean_lat_s']:.2f}s", flush=True)
+                        print(_dump_srv_logs(psrv, label, tail=1500), flush=True)
+                        results.append({"label": label, "flash_attn": fa_mode, "kv_cache_type": kv_type, "ok": False, "err": f"slow {metrics['mean_lat_s']:.2f}s", **metrics})
+                    else:
+                        results.append({"label": label, "flash_attn": fa_mode, "kv_cache_type": kv_type, "ok": True, **metrics})
+                except Exception as exc:
+                    print(f"  [{label}] FAILED: {type(exc).__name__}: {exc}", flush=True)
+                    print(_dump_srv_logs(psrv, label, tail=2500), flush=True)
+                    results.append({"label": label, "flash_attn": fa_mode, "kv_cache_type": kv_type, "ok": False, "err": str(exc)})
+                finally:
+                    psrv.stop()
+
+            ok_cfgs = [r for r in results if r.get("ok")]
+            if not ok_cfgs:
+                print("=== ALL GPU PROBE CONFIGS FAILED — LDD ===", flush=True)
+                print(inspect_cuda_ldd(llama_bin), flush=True)
+                raise RuntimeError(f"All GPU probe configs failed: {json.dumps(results)}")
+            best = sorted(ok_cfgs, key=lambda r: r["mean_lat_s"])[0]
+            cfg_out = out_dir / "best_gpu_cfg.json"
+            cfg_out.write_text(json.dumps({"best": best, "all": results}, indent=2) + "\n", encoding="utf-8")
+            print(f"\nGPU-PROBE-ONLY PASSED — BEST CONFIG: {json.dumps(best)} (saved -> {cfg_out})", flush=True)
+            return
+
         before_vram = inspect_gpu(mon_gpu_id).get("vram_used_mb", 0.0) if gpu.get("available") else 0.0
+        kv_arg = args.kv_cache_type if args.kv_cache_type else None
         srv = LlamaServer(
             f"kfull_{q}_{args.shard_id}_{mon_gpu_id}", mp, args.port,
-            ctx_size=args.ctx, threads=4, kv_cache_type="q8_0",
+            ctx_size=args.ctx, threads=4, kv_cache_type=kv_arg,
             n_gpu_layers=ngl, binary_path=llama_bin,
             extra_args=["-b", "512", "-ub", "256", "-np", "1"],
-            verbose_log=True,
+            verbose_log=True, flash_attn=args.flash_attn,
         )
         run_meta: dict[str, Any] = {}
-        srv.start(timeout_s=120.0)
+        srv.start(timeout_s=150.0)
         try:
-            # Verify real GPU offload before spending hours running benchmarks!
             if gpu.get("available") and ngl > 0:
-                log_txt = srv.log_path.read_text(encoding="utf-8", errors="replace") if srv.log_path.exists() else ""
-                interesting = [
-                    ln for ln in log_txt.splitlines()
-                    if any(tok in ln.lower() for tok in ("cuda", "offload", "ggml_cuda", "vram", "kv buffer", "error", "failed", "warning"))
-                ]
-                print("=== LLAMA-SERVER GPU INIT LOG ===")
-                for ln in interesting[:35]:
-                    print(" ", ln, flush=True)
-                after_info = inspect_gpu(mon_gpu_id)
-                after_vram = float(after_info.get("vram_used_mb", 0.0))
-                delta_vram = after_vram - float(before_vram)
-                print(
-                    f"=== GPU VRAM CHECK (gpu_id={mon_gpu_id}): before={before_vram:.1f} MB after={after_vram:.1f} MB "
-                    f"delta={delta_vram:.1f} MB load_time={srv.load_time_s:.2f}s ===",
-                    flush=True,
-                )
-                if delta_vram < 1000.0 and not args.allow_cpu_fallback:
-                    print("=== FULL LLAMA-SERVER LOG TAIL ===", flush=True)
-                    print(log_txt[-3000:], flush=True)
-                    print("=== LDD libggml-cuda.so ===", flush=True)
-                    print(inspect_cuda_ldd(llama_bin), flush=True)
-                    raise RuntimeError(
-                        f"GPU OFFLOAD CHECK FAILED on gpu_id={mon_gpu_id}: VRAM delta was only {delta_vram:.1f} MB "
-                        f"(< 1000 MB). llama-server silently fell back to CPU! Refusing to waste GPU quota."
-                    )
-
-                # Timed 1-warmup + 2-probe grammar1 check
-                probe_prompt = "Answer with ONLY the single letter (A, B).\n\nQuestion: What is 2 + 2?\nA) 3\nB) 4\nAnswer:"
-                w = chat_mcq_grammar1(srv, probe_prompt, ["A", "B"])
-                p1 = chat_mcq_grammar1(srv, probe_prompt.replace("2 + 2", "5 + 5").replace("3", "9").replace("4", "10"), ["A", "B"])
-                p2 = chat_mcq_grammar1(srv, probe_prompt.replace("2 + 2", "3 + 6").replace("3", "8").replace("4", "9"), ["A", "B"])
-                print(
-                    f"=== GPU PROBE OK: warmup={w['latency_s']:.3f}s ({w['content']}) | "
-                    f"p1={p1['latency_s']:.3f}s pp={p1['prompt_per_second']:.0f}t/s tg={p1['predicted_per_second']:.1f}t/s ({p1['content']}) | "
-                    f"p2={p2['latency_s']:.3f}s pp={p2['prompt_per_second']:.0f}t/s tg={p2['predicted_per_second']:.1f}t/s ({p2['content']}) ===",
-                    flush=True,
-                )
-                if max(p1["latency_s"], p2["latency_s"]) > 2.5 and not args.allow_cpu_fallback:
-                    raise RuntimeError(
-                        f"GPU PROBE TOO SLOW ({p1['latency_s']:.2f}s / {p2['latency_s']:.2f}s > 2.5s for 1 token!). "
-                        "Aborting to inspect backend."
-                    )
-
-            if args.gpu_probe_only:
-                print("GPU-PROBE-ONLY PASSED — exiting cleanly.", flush=True)
-                return
+                try:
+                    metrics = _probe_server(srv, before_vram, warmup_timeout=120.0)
+                except Exception:
+                    print(_dump_srv_logs(srv, "STARTUP_PROBE_FAIL", tail=3000), flush=True)
+                    raise
+                if metrics["mean_lat_s"] > 2.5 and not args.allow_cpu_fallback:
+                    print(_dump_srv_logs(srv, "TOO_SLOW", tail=2000), flush=True)
+                    raise RuntimeError(f"GPU PROBE TOO SLOW ({metrics['mean_lat_s']:.2f}s > 2.5s for 1 token!).")
 
             for b in benches:
                 items, fs_bank, sha = loaded[b]

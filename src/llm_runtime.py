@@ -45,6 +45,7 @@ class LlamaServer:
         n_gpu_layers: int = 0,
         binary_path: Path | None = None,
         verbose_log: bool = False,
+        flash_attn: str = "on",
     ) -> None:
         self.name = name
         self.model_path = Path(model_path)
@@ -58,6 +59,7 @@ class LlamaServer:
         self.n_gpu_layers = int(n_gpu_layers)
         self.binary_path = Path(binary_path) if binary_path else LLAMA_SERVER_BIN
         self.verbose_log = bool(verbose_log)
+        self.flash_attn = flash_attn
         self.base_url = f"http://{host}:{port}"
         self.proc: subprocess.Popen | None = None
         self.load_time_s: float = 0.0
@@ -96,6 +98,7 @@ class LlamaServer:
         if not self.binary_path.exists():
             raise FileNotFoundError(f"llama-server binary not found: {self.binary_path}")
 
+        use_log = self.verbose_log or self.n_gpu_layers > 0
         cmd = [
             str(self.binary_path),
             "-m", str(self.model_path),
@@ -106,17 +109,27 @@ class LlamaServer:
             "-ngl", str(self.n_gpu_layers),
             "--no-warmup",
         ]
-        if not (self.verbose_log or self.n_gpu_layers > 0):
+        if use_log:
+            cmd.extend(["--log-file", str(self.log_path), "--log-colors", "off"])
+        else:
             cmd.append("--log-disable")
         if self.embedding:
             cmd.extend(["--embedding", "--pooling", "mean"])
         else:
             cmd.extend(["--jinja"])
+            if self.flash_attn in ("on", "off", "auto"):
+                cmd.extend(["-fa", self.flash_attn])
             if self.kv_cache_type:
-                cmd.extend(["-fa", "on", "-ctk", self.kv_cache_type, "-ctv", self.kv_cache_type])
+                if self.flash_attn == "off":
+                    pass  # q8_0/q4_0 V cache requires flash attention
+                else:
+                    cmd.extend(["-ctk", self.kv_cache_type, "-ctv", self.kv_cache_type])
         cmd.extend(self.extra_args)
 
         env = os.environ.copy()
+        env.pop("CUDA_LAUNCH_BLOCKING", None)
+        if self.n_gpu_layers > 0:
+            env.setdefault("CUDA_MODULE_LOADING", "LAZY")
         lib_dirs = self._lib_dirs()
         if os.name == "nt":
             joined = ";".join(lib_dirs)
@@ -128,10 +141,18 @@ class LlamaServer:
             env["LD_LIBRARY_PATH"] = f"{joined}:{cur}" if cur else joined
 
         t0 = time.perf_counter()
-        self._log_file = open(self.log_path, "w")
+        if use_log:
+            self.log_path.write_text("", encoding="utf-8")
+            self.stderr_path = self.log_path.with_suffix(".stderr.log")
+            self._log_file = open(self.stderr_path, "w")
+            proc_out = self._log_file
+        else:
+            self.stderr_path = self.log_path
+            self._log_file = open(self.log_path, "w")
+            proc_out = self._log_file
         self.proc = subprocess.Popen(
             cmd,
-            stdout=self._log_file,
+            stdout=proc_out,
             stderr=subprocess.STDOUT,
             env=env,
         )
