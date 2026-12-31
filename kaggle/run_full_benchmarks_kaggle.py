@@ -214,7 +214,7 @@ def chat_mcq_grammar1(
         "seed": 42,
         "grammar": build_mcq_grammar(valid_letters),
         "chat_template_kwargs": {"enable_thinking": False},
-        "cache_prompt": False,
+        "cache_prompt": True,
         "stream": False,
     }
     t0 = time.perf_counter()
