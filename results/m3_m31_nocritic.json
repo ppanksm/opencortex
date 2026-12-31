@@ -1,0 +1,62 @@
+{
+  "out_tag": "m31_nocritic",
+  "overall": {
+    "n": 1,
+    "passed": 1,
+    "acc_pct": 100.0,
+    "ci_95_low_pct": 20.7,
+    "ci_95_high_pct": 100.0,
+    "ci_half_pct": 39.7,
+    "latency_p50_s": 394.201,
+    "latency_p95_s": 394.201,
+    "latency_mean_s": 394.201,
+    "total_s": 394.2,
+    "qps": 0.003,
+    "completion_tokens": 1557,
+    "gen_tok_per_s": 3.95
+  },
+  "peak_hwm_gb": 4.895,
+  "records": [
+    {
+      "id": "m3_d2_cod",
+      "category": "day2_skill_coding",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 2,
+      "critic_runs": 0,
+      "critic_catches": 0,
+      "skills_used": [
+        "sk_trunc_div"
+      ],
+      "contaminated": false,
+      "tok": 1557,
+      "lat": 394.201,
+      "answer": "Here is the verified Python function `calc_postfix(tokens)` that evaluates a postfix expression (`+`, `-`, `*`, `/` with division truncating toward zero) and returns an `int`:\n\n```python\ndef calc_postfix(tokens):\n    \"\"\"\n    Evaluates a postfix expression using a stack.\n    Operators: +, -, *, /\n    Division truncates toward zero (matching int(a / b) semantics).\n    Returns an int.\n    \"\"\"\n    stack = []\n    \n    for",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: Traceback (most recent call last):\n  File \"<string>\", line 53, in <module>\n  File \"<string"
+        },
+        {
+          "step": 2,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_OK: Execution succeeded (no errors; all assertions passed if present)."
+        },
+        {
+          "step": 3,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=2000"
+        }
+      ]
+    }
+  ]
+}

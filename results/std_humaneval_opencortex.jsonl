@@ -1,0 +1,10 @@
+{"id": "HumanEval/163", "passed": true, "tok": 335, "lat": 72.979, "tools": 0, "detail": "ok", "trace": [{"step": 1, "act": "ANSWER", "out": "len=796"}]}
+{"id": "HumanEval/28", "passed": true, "tok": 126, "lat": 30.454, "tools": 1, "detail": "ok", "trace": [{"step": 1, "act": "PYTHON_OK", "out": "SELF_OK"}]}
+{"id": "HumanEval/6", "passed": true, "tok": 319, "lat": 72.567, "tools": 0, "detail": "ok", "trace": [{"step": 1, "act": "ANSWER", "out": "len=1019"}]}
+{"id": "HumanEval/70", "passed": true, "tok": 437, "lat": 96.84, "tools": 0, "detail": "ok", "trace": [{"step": 1, "act": "ANSWER", "out": "len=1161"}]}
+{"id": "HumanEval/62", "passed": true, "tok": 264, "lat": 59.372, "tools": 0, "detail": "ok", "trace": [{"step": 1, "act": "ANSWER", "out": "len=686"}]}
+{"id": "HumanEval/57", "passed": true, "tok": 291, "lat": 64.567, "tools": 0, "detail": "ok", "trace": [{"step": 1, "act": "ANSWER", "out": "len=815"}]}
+{"id": "HumanEval/35", "passed": true, "tok": 127, "lat": 31.413, "tools": 1, "detail": "ok", "trace": [{"step": 1, "act": "PYTHON_OK", "out": "SELF_OK"}]}
+{"id": "HumanEval/26", "passed": true, "tok": 263, "lat": 57.65, "tools": 1, "detail": "ok", "trace": [{"step": 1, "act": "PYTHON_OK", "out": "SELF_OK"}]}
+{"id": "HumanEval/139", "passed": false, "tok": 236, "lat": 52.643, "tools": 0, "detail": "AssertionError", "trace": [{"step": 1, "act": "ANSWER", "out": "len=719"}]}
+{"id": "HumanEval/22", "passed": true, "tok": 248, "lat": 55.978, "tools": 1, "detail": "ok", "trace": [{"step": 1, "act": "PYTHON_OK", "out": "SELF_OK"}]}

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "hv2_01",
+    "category": "hinglish",
+    "query": "Ek jacket 3200 rupaye ki hai aur 25% sale hai. Kitne ki padegi?",
+    "expected_any": [
+      "2400",
+      "2,400"
+    ]
+  },
+  {
+    "id": "hv2_02",
+    "category": "hinglish",
+    "query": "Mere wallet mein 1500 rupaye the, 430 ka grocery aur 270 ka cab bill diya. Kitna bacha?",
+    "expected_any": [
+      "800"
+    ]
+  },
+  {
+    "id": "hv2_03",
+    "category": "hinglish",
+    "query": "Rishi DB ka version kya hai? Seedha batao.",
+    "expected_any": [
+      "16.4-alpine"
+    ]
+  },
+  {
+    "id": "hv2_04",
+    "category": "hinglish",
+    "query": "Beacon Queue ka port number kitna hai?",
+    "expected_any": [
+      "6389"
+    ]
+  },
+  {
+    "id": "hv2_05",
+    "category": "hinglish",
+    "query": "Agar ek bike 55 km/h se 4 ghante chale toh total distance kitna hoga?",
+    "expected_any": [
+      "220"
+    ]
+  },
+  {
+    "id": "hv2_06",
+    "category": "hinglish",
+    "query": "5 doston mein 3500 rupaye ka dinner bill barabar baantna hai. Per person kitna aaya?",
+    "expected_any": [
+      "700"
+    ]
+  },
+  {
+    "id": "hv2_07",
+    "category": "hinglish",
+    "query": "Studio Nilgiri ki manager ka naam kya hai?",
+    "expected_any": [
+      "Ananya Iyer"
+    ]
+  },
+  {
+    "id": "hv2_08",
+    "category": "hinglish",
+    "query": "Project Agni ka server IP address kya hai batao?",
+    "expect_abstain": true
+  }
+]

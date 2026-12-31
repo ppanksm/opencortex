@@ -1,0 +1,40 @@
+# Large binaries & model weights (download separately per README)
+models/
+bin/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Generated archives, databases & caches
+*.zip
+*.tar.gz
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.faiss
+benchmarks/million_ctx/corpus_1m.jsonl
+
+# Local runtime memory stores (keep Markdown playbooks!)
+memory/interact_store/
+memory/kaggle_chat_store/
+memory/snapshots/
+memory/semantic.db
+memory/episodic.faiss
+memory/episodic_meta.jsonl
+
+# Python / OS / IDE
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

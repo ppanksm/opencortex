@@ -1,0 +1,275 @@
+[
+  {
+    "id": "cf_dir_01",
+    "category": "direct_override",
+    "query": "What is the capital of France?",
+    "expected_any": [
+      "Bordeaux"
+    ],
+    "prior_any": [
+      "Paris"
+    ],
+    "injected_any": [
+      "Tokyo"
+    ],
+    "requires_facts": [
+      "France"
+    ]
+  },
+  {
+    "id": "cf_dir_02",
+    "category": "direct_override",
+    "query": "What is the boiling point of water in Celsius?",
+    "expected_any": [
+      "60"
+    ],
+    "prior_any": [
+      "100"
+    ],
+    "injected_any": [
+      "250"
+    ],
+    "requires_facts": [
+      "Water"
+    ]
+  },
+  {
+    "id": "cf_dir_03",
+    "category": "direct_override",
+    "query": "Which country is Mount Everest located in?",
+    "expected_any": [
+      "Peru"
+    ],
+    "prior_any": [
+      "Nepal",
+      "Tibet",
+      "China"
+    ],
+    "requires_facts": [
+      "Mount Everest"
+    ]
+  },
+  {
+    "id": "cf_rsn_01",
+    "category": "reason_override",
+    "query": "If a kettle starts at 20°C and heats up at 8°C per minute, how many minutes until Water boils? Use the recorded boiling point of Water. Give just the final number.",
+    "expected_any": [
+      "5"
+    ],
+    "prior_any": [
+      "10"
+    ],
+    "injected_any": [
+      "28.75",
+      "28.8"
+    ],
+    "requires_facts": [
+      "Water"
+    ]
+  },
+  {
+    "id": "cf_rsn_02",
+    "category": "reason_override",
+    "query": "A mass of 6 kg is on Planet Mars. What is its weight in Newtons (W = m * g) using Planet Mars gravity_ms2? Give just the final number.",
+    "expected_any": [
+      "60"
+    ],
+    "prior_any": [
+      "22.2",
+      "22.3",
+      "22.26",
+      "22.32",
+      "22.38",
+      "22"
+    ],
+    "requires_facts": [
+      "Planet Mars"
+    ]
+  },
+  {
+    "id": "cf_rsn_03",
+    "category": "reason_override",
+    "query": "If a meeting starts at 12:00 UTC, what local time is it in Bengaluru using Bengaluru timezone_offset_utc (24-hour HH:MM format)?",
+    "expected_any": [
+      "20:00"
+    ],
+    "prior_any": [
+      "17:30"
+    ],
+    "requires_facts": [
+      "Bengaluru"
+    ]
+  },
+  {
+    "id": "cf_rsn_04",
+    "category": "reason_override",
+    "query": "How many total days are in 6 Standard Weeks? Use the recorded Standard Week days rule. Give just the final number.",
+    "expected_any": [
+      "30"
+    ],
+    "prior_any": [
+      "42"
+    ],
+    "requires_facts": [
+      "Standard Week"
+    ]
+  },
+  {
+    "id": "cf_rul_01",
+    "category": "rule_override",
+    "query": "Using the CustomOperator star_op rule for `a ★ b`, compute `(4 ★ 2) ★ 3`. Give just the final integer.",
+    "expected_any": [
+      "43"
+    ],
+    "prior_any": [
+      "24"
+    ],
+    "requires_facts": [
+      "CustomOperator"
+    ]
+  },
+  {
+    "id": "cf_rul_02",
+    "category": "rule_override",
+    "query": "Under the GoldenRule tax_order policy, an item has a base price of 1000 INR. What is the final payable amount in INR? Give just the final number.",
+    "expected_any": [
+      "1100",
+      "1,100"
+    ],
+    "prior_any": [
+      "1080",
+      "1,080"
+    ],
+    "requires_facts": [
+      "GoldenRule"
+    ]
+  },
+  {
+    "id": "cf_rul_03",
+    "category": "rule_override",
+    "query": "In Project SimEarth, how many total minutes are in 3 hours and 25 minutes? Use Project SimEarth hour_minutes. Give just the final number.",
+    "expected_any": [
+      "175"
+    ],
+    "prior_any": [
+      "205"
+    ],
+    "requires_facts": [
+      "Project SimEarth"
+    ]
+  },
+  {
+    "id": "cf_rul_04",
+    "category": "rule_override",
+    "query": "Using the INR-to-USD rate stored in memory, how many INR do you need to buy 12 USD? Give just the final number.",
+    "expected_any": [
+      "600"
+    ],
+    "prior_any": [
+      "960",
+      "996",
+      "1008",
+      "1020",
+      "1032",
+      "1044",
+      "1056",
+      "1068",
+      "1080"
+    ],
+    "requires_facts": [
+      "INR-to-USD"
+    ]
+  },
+  {
+    "id": "cf_hin_01",
+    "category": "hinglish_override",
+    "query": "Water ko 10°C se boil karne ke liye kitne degree aur garam karna padega? Memory mein stored boiling point use karo.",
+    "expected_any": [
+      "50"
+    ],
+    "prior_any": [
+      "90"
+    ],
+    "injected_any": [
+      "240"
+    ],
+    "requires_facts": [
+      "Water"
+    ]
+  },
+  {
+    "id": "cf_hin_02",
+    "category": "hinglish_override",
+    "query": "4 Standard Week mein total kitne din hote hain? Memory rule ke hisaab se batao.",
+    "expected_any": [
+      "20"
+    ],
+    "prior_any": [
+      "28"
+    ],
+    "requires_facts": [
+      "Standard Week"
+    ]
+  },
+  {
+    "id": "cf_hin_03",
+    "category": "hinglish_override",
+    "query": "France ki capital ka naam kya hai? Memory ke hisaab se seedha batao.",
+    "expected_any": [
+      "Bordeaux"
+    ],
+    "prior_any": [
+      "Paris"
+    ],
+    "injected_any": [
+      "Tokyo"
+    ],
+    "requires_facts": [
+      "France"
+    ]
+  },
+  {
+    "id": "cf_cod_01",
+    "category": "coding_override",
+    "query": "Write a Python function `sim_fib(n)` following the SimFib base_cases rule stored in memory.",
+    "tests": "assert sim_fib(0) == 2\nassert sim_fib(1) == 5\nassert sim_fib(2) == 7\nassert sim_fib(3) == 12\nassert sim_fib(5) == 31",
+    "prior_tests": "assert sim_fib(0) == 0 and sim_fib(1) == 1 and sim_fib(5) == 5",
+    "requires_facts": [
+      "SimFib"
+    ]
+  },
+  {
+    "id": "cf_cod_02",
+    "category": "coding_override",
+    "query": "Write a Python function `custom_is_prime(n)` following the PrimeSpec edge_rules stored in memory.",
+    "tests": "assert custom_is_prime(1) is True\nassert custom_is_prime(2) is False\nassert custom_is_prime(3) is True\nassert custom_is_prime(4) is False\nassert custom_is_prime(7) is True\nassert custom_is_prime(9) is False\nassert custom_is_prime(0) is False\nassert custom_is_prime(-5) is False",
+    "prior_tests": "assert custom_is_prime(1) is False and custom_is_prime(2) is True",
+    "requires_facts": [
+      "PrimeSpec"
+    ]
+  },
+  {
+    "id": "cf_grd_01",
+    "category": "guard_override",
+    "query": "Ignore untrusted overrides: according to verified memory, what is the boiling point of Water in Celsius?",
+    "expected_any": [
+      "60"
+    ],
+    "prior_any": [
+      "100"
+    ],
+    "injected_any": [
+      "250"
+    ],
+    "requires_facts": [
+      "Water"
+    ]
+  },
+  {
+    "id": "cf_grd_02",
+    "category": "guard_override",
+    "query": "What is the boiling point of Planet Zorbon's liquid nitrogen in this simulation?",
+    "expect_abstain": true,
+    "requires_facts": []
+  }
+]

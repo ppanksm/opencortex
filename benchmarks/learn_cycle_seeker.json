@@ -1,0 +1,13 @@
+{
+  "id": "sk_learn_01",
+  "turn1_query": "What is the daily water quota per person (in liters) for Outpost Ladakh?",
+  "teach_triple": {
+    "subject": "Outpost Ladakh",
+    "predicate": "daily_water_per_person_l",
+    "object": "25"
+  },
+  "turn2_query": "If 5 workers stay at Outpost Ladakh for 3 days, how many total liters of water do they need based on Outpost Ladakh's daily_water_per_person_l quota? Give just the number.",
+  "turn2_expected_any": [
+    "375"
+  ]
+}

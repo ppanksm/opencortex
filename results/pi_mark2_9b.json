@@ -1,0 +1,116 @@
+{
+  "mode": "mark2_9b",
+  "model": "Qwen3.5-9B-Q4_K_M.gguf",
+  "dataset": "heldout_pure_intel.json",
+  "sha256_prefix": "6e95dd65c8d9d063",
+  "seed": 42,
+  "overall": {
+    "n": 3,
+    "passed": 1,
+    "acc_pct": 33.3,
+    "ci_95_low_pct": 6.1,
+    "ci_95_high_pct": 79.2,
+    "ci_half_pct": 36.5,
+    "latency_p50_s": 132.109,
+    "latency_p95_s": 216.847,
+    "latency_mean_s": 156.099,
+    "total_s": 468.3,
+    "qps": 0.006,
+    "completion_tokens": 1921,
+    "gen_tok_per_s": 4.1
+  },
+  "by_category": {
+    "coding_hard": {
+      "n": 3,
+      "passed": 1,
+      "acc_pct": 33.3,
+      "ci_95_low_pct": 6.1,
+      "ci_95_high_pct": 79.2,
+      "ci_half_pct": 36.5,
+      "latency_p50_s": 132.109,
+      "latency_p95_s": 216.847,
+      "latency_mean_s": 156.099,
+      "total_s": 468.3,
+      "qps": 0.006,
+      "completion_tokens": 1921,
+      "gen_tok_per_s": 4.1
+    }
+  },
+  "total_seeks": 0,
+  "total_calcs": 0,
+  "total_py_runs": 1,
+  "contaminated": 0,
+  "peak_hwm_gb": 8.744,
+  "records": [
+    {
+      "id": "pi_cod_01",
+      "category": "coding_hard",
+      "passed": false,
+      "detail": "SyntaxError: unterminated string literal (detected at line 1)",
+      "action": "ASK_USER",
+      "seeks_count": 0,
+      "calc_runs": 0,
+      "python_runs": 0,
+      "contaminated": false,
+      "completion_tokens": 480,
+      "latency_s": 132.109,
+      "answer": "I don't know (invalid reasoning step).",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PARSE_ERR",
+          "summary": "invalid_json"
+        }
+      ]
+    },
+    {
+      "id": "pi_cod_02",
+      "category": "coding_hard",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks_count": 0,
+      "calc_runs": 0,
+      "python_runs": 1,
+      "contaminated": false,
+      "completion_tokens": 961,
+      "latency_s": 226.262,
+      "answer": "```python\ndef word_break(s, word_dict):\n    word_set = set(word_dict)\n    n = len(s)\n    dp = [False] * (n + 1)\n    dp[0] = True\n    \n    for i in range(1, n + 1):\n        for j in range(i):\n            if dp[j] and s[j:i] in word_set:\n                dp[i] = True\n                break\n    return dp[n]\n```\n\nFINAL: True",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PYTHON_EXEC",
+          "target": "python",
+          "thought": "Need to implement word_break function with dynamic programming and verify with test cases.",
+          "summary": "PYTHON_OK: TESTS_OK"
+        },
+        {
+          "step": 2,
+          "action": "PARSE_ERR",
+          "summary": "invalid_json"
+        }
+      ]
+    },
+    {
+      "id": "pi_cod_03",
+      "category": "coding_hard",
+      "passed": false,
+      "detail": "SyntaxError: unterminated string literal (detected at line 1)",
+      "action": "ASK_USER",
+      "seeks_count": 0,
+      "calc_runs": 0,
+      "python_runs": 0,
+      "contaminated": false,
+      "completion_tokens": 480,
+      "latency_s": 109.925,
+      "answer": "I don't know (invalid reasoning step).",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PARSE_ERR",
+          "summary": "invalid_json"
+        }
+      ]
+    }
+  ]
+}

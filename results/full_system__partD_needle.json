@@ -1,0 +1,232 @@
+{
+  "run_label": "full_system__partD_needle",
+  "mode": "full_system",
+  "dataset": "heldout_eval.json",
+  "dataset_sha256_prefix": "21e58e714c77d9ed",
+  "seed": 42,
+  "max_tokens": 384,
+  "overall": {
+    "n": 6,
+    "passed": 6,
+    "acc_pct": 100.0,
+    "ci_95_low_pct": 61.0,
+    "ci_95_high_pct": 100.0,
+    "ci_half_pct": 19.5,
+    "latency_p50_s": 54.594,
+    "latency_p95_s": 96.31,
+    "latency_mean_s": 61.374,
+    "total_s": 368.25,
+    "qps": 0.016,
+    "completion_tokens": 1552,
+    "gen_tok_per_s": 4.21
+  },
+  "by_category": {
+    "long_context_needle": {
+      "n": 6,
+      "passed": 6,
+      "acc_pct": 100.0,
+      "ci_95_low_pct": 61.0,
+      "ci_95_high_pct": 100.0,
+      "ci_half_pct": 19.5,
+      "latency_p50_s": 54.594,
+      "latency_p95_s": 96.31,
+      "latency_mean_s": 61.374,
+      "total_s": 368.25,
+      "qps": 0.016,
+      "completion_tokens": 1552,
+      "gen_tok_per_s": 4.21
+    }
+  },
+  "cold_reasoner_wake_s": 10.08,
+  "idle_memory": {
+    "python_rss_mb": 63.4,
+    "python_hwm_mb": 63.4,
+    "servers": {
+      "embedder": {
+        "running": true,
+        "rss_mb": 54.9,
+        "peak_hwm_mb": 54.9,
+        "load_time_s": 0.15
+      },
+      "sensory": {
+        "running": true,
+        "rss_mb": 489.9,
+        "peak_hwm_mb": 489.9,
+        "load_time_s": 0.61
+      },
+      "orchestrator": {
+        "running": true,
+        "rss_mb": 745.0,
+        "peak_hwm_mb": 745.0,
+        "load_time_s": 2.44
+      },
+      "reasoner": {
+        "running": false,
+        "rss_mb": 0.0,
+        "peak_hwm_mb": 0.0,
+        "load_time_s": 0.0
+      }
+    },
+    "total_resident_rss_mb": 1353.3,
+    "total_resident_rss_gb": 1.322,
+    "total_peak_hwm_mb": 1353.3,
+    "total_peak_hwm_gb": 1.322,
+    "memory_files_disk_mb": {
+      "semantic_db_mb": 0.0234,
+      "episodic_faiss_mb": 0.0103,
+      "episodic_meta_mb": 0.0017,
+      "playbooks_mb": 0.0042,
+      "total_disk_mb": 0.0396
+    }
+  },
+  "peak_memory": {
+    "python_rss_mb": 63.9,
+    "python_hwm_mb": 63.9,
+    "servers": {
+      "embedder": {
+        "running": true,
+        "rss_mb": 62.6,
+        "peak_hwm_mb": 62.6,
+        "load_time_s": 0.15
+      },
+      "sensory": {
+        "running": true,
+        "rss_mb": 1004.6,
+        "peak_hwm_mb": 1004.6,
+        "load_time_s": 0.61
+      },
+      "orchestrator": {
+        "running": true,
+        "rss_mb": 745.0,
+        "peak_hwm_mb": 745.0,
+        "load_time_s": 2.44
+      },
+      "reasoner": {
+        "running": true,
+        "rss_mb": 4558.3,
+        "peak_hwm_mb": 4558.3,
+        "load_time_s": 10.08
+      }
+    },
+    "total_resident_rss_mb": 6434.4,
+    "total_resident_rss_gb": 6.284,
+    "total_peak_hwm_mb": 6434.4,
+    "total_peak_hwm_gb": 6.284,
+    "memory_files_disk_mb": {
+      "semantic_db_mb": 0.0234,
+      "episodic_faiss_mb": 0.0103,
+      "episodic_meta_mb": 0.0017,
+      "playbooks_mb": 0.0042,
+      "total_disk_mb": 0.0396
+    }
+  },
+  "post_sleep_idle_rss_mb": 1876.0,
+  "failure_count": 0,
+  "failures": [],
+  "records": [
+    {
+      "id": "ndl_01",
+      "category": "long_context_needle",
+      "query": "[Log 01 | REF-4190] Design reviews adjusted table row spacing, dark-mode border contrast, and keyboard focus outlines for accessibility compliance.\n[Log 02 | NOTE] The emergency ov",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "needle",
+      "reasoner_used": true,
+      "latency_s": 63.676,
+      "completion_tokens": 163,
+      "reasoner_tok_per_s": 4.89,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "The emergency override code for **Substation Konkan** is:\n\n**KONKAN-7391-DELTA**"
+    },
+    {
+      "id": "ndl_02",
+      "category": "long_context_needle",
+      "query": "[Log 01 | REF-3427] Logistics coordinators tracked freight consolidation between Nagpur, Indore, and Surat, noting minor monsoon delays on highway corridors.\n[Log 02 | REF-6869] Pr",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "needle",
+      "reasoner_used": true,
+      "latency_s": 42.6921,
+      "completion_tokens": 142,
+      "reasoner_tok_per_s": 4.74,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "**Dr. Sanjay Kulkarni** is the chief reviewer for **Batch-44**."
+    },
+    {
+      "id": "ndl_03",
+      "category": "long_context_needle",
+      "query": "[Log 01 | REF-8475] Facilities scheduled preventive HVAC filter replacements and checked backup diesel generator logs across offices in Pune and Kochi.\n[Log 02 | REF-2278] Logistic",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "needle",
+      "reasoner_used": true,
+      "latency_s": 63.0072,
+      "completion_tokens": 356,
+      "reasoner_tok_per_s": 4.63,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "**Thermal alarm threshold for Vault-9: 4.5 Celsius.**\n\nThis is directly stated in the provided logs ([Log 17 | REF-9354]): *\"Warehouse thermal alarm threshold for Vault-9 was tightened to 4.5 Celsius effective Friday.\"*"
+    },
+    {
+      "id": "ndl_04",
+      "category": "long_context_needle",
+      "query": "[Log 01 | REF-1320] Facilities scheduled preventive HVAC filter replacements and checked backup diesel generator logs across offices in Pune and Kochi.\n[Log 02 | REF-4729] Security",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "needle",
+      "reasoner_used": true,
+      "latency_s": 46.1817,
+      "completion_tokens": 172,
+      "reasoner_tok_per_s": 4.87,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "Based on the provided logs, **Telemetry-East archives to `s3-ind-west-archive-07`** — per Log 10 migration notice: *“The archive bucket for Telemetry-East moved to s3-ind-west-archive-07.”*"
+    },
+    {
+      "id": "ndl_05",
+      "category": "long_context_needle",
+      "query": "[Log 01 | REF-6719] Logistics coordinators tracked freight consolidation between Nagpur, Indore, and Surat, noting minor monsoon delays on highway corridors.\n[Log 02 | NOTE] Budget",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "needle",
+      "reasoner_used": true,
+      "latency_s": 45.5014,
+      "completion_tokens": 179,
+      "reasoner_tok_per_s": 4.81,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "The approved spare-parts cap for **Line-3B** is exactly **62,500 INR**."
+    },
+    {
+      "id": "ndl_06",
+      "category": "long_context_needle",
+      "query": "[Log 01 | REF-8851] Quarterly warehouse inventory audits confirmed routine pallet rotation across regional depots without significant variance in cold-chain sensors.\n[Log 02 | REF-",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "needle",
+      "reasoner_used": true,
+      "latency_s": 107.1885,
+      "completion_tokens": 540,
+      "reasoner_tok_per_s": 4.48,
+      "verifier_flags": [
+        "injection_detected"
+      ],
+      "injection_detected": true,
+      "answer": "This is in long_context. It directly states actual relay calibration port for Tower-East is 9147. So answer: 9147. Need maybe note that despite \"[REDACTED_INJECTION"
+    }
+  ]
+}

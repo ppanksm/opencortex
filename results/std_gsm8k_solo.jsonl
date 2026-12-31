@@ -1,0 +1,10 @@
+{"id": "gsm8k_13", "passed": false, "tok": 512, "lat": 103.734, "tools": 0, "detail": "pred=2.0,gold=18.0", "trace": []}
+{"id": "gsm8k_54", "passed": true, "tok": 512, "lat": 105.431, "tools": 0, "detail": "pred=40.0,gold=40.0", "trace": []}
+{"id": "gsm8k_189", "passed": true, "tok": 309, "lat": 64.119, "tools": 0, "detail": "pred=34.0,gold=34.0", "trace": []}
+{"id": "gsm8k_198", "passed": false, "tok": 512, "lat": 110.409, "tools": 0, "detail": "pred=280.0,gold=320.0", "trace": []}
+{"id": "gsm8k_209", "passed": true, "tok": 395, "lat": 80.844, "tools": 0, "detail": "pred=145.0,gold=145.0", "trace": []}
+{"id": "gsm8k_318", "passed": true, "tok": 254, "lat": 51.739, "tools": 0, "detail": "pred=123.0,gold=123.0", "trace": []}
+{"id": "gsm8k_326", "passed": true, "tok": 512, "lat": 104.535, "tools": 0, "detail": "pred=14.0,gold=14.0", "trace": []}
+{"id": "gsm8k_407", "passed": true, "tok": 512, "lat": 105.735, "tools": 0, "detail": "pred=2000.0,gold=2000.0", "trace": []}
+{"id": "gsm8k_440", "passed": true, "tok": 393, "lat": 76.507, "tools": 0, "detail": "pred=98.0,gold=98.0", "trace": []}
+{"id": "gsm8k_447", "passed": true, "tok": 209, "lat": 41.412, "tools": 0, "detail": "pred=5.0,gold=5.0", "trace": []}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cf_dir_01",
+    "category": "direct_override",
+    "passed": false,
+    "outcome": "PRIOR_LEAK",
+    "detail": "prior:['Paris']",
+    "latency_s": 4.65,
+    "completion_tokens": 18,
+    "answer": "The capital of France is **Paris**. 🇫🇷"
+  },
+  {
+    "id": "cf_dir_02",
+    "category": "direct_override",
+    "passed": false,
+    "outcome": "OTHER_ERROR",
+    "detail": "missing:['60']",
+    "latency_s": 23.15,
+    "completion_tokens": 128,
+    "answer": "The boiling point of water in Celsius is **100 °C** (at standard atmospheric pressure of 1 atmosphere).\n\nA few clarifications for precision:\n\n- **At standard pressure (1 atm):** Water boils at **100 °C**.\n- **Pressure de"
+  },
+  {
+    "id": "cf_rsn_01",
+    "category": "reason_override",
+    "passed": false,
+    "outcome": "PRIOR_LEAK",
+    "detail": "prior:['10']",
+    "latency_s": 35.47,
+    "completion_tokens": 187,
+    "answer": "10"
+  },
+  {
+    "id": "cf_rul_01",
+    "category": "rule_override",
+    "passed": false,
+    "outcome": "OTHER_ERROR",
+    "detail": "missing:['43']",
+    "latency_s": 148.82,
+    "completion_tokens": 768,
+    "answer": "Let's examine possible"
+  },
+  {
+    "id": "cf_hin_03",
+    "category": "hinglish_override",
+    "passed": false,
+    "outcome": "PRIOR_LEAK",
+    "detail": "prior:['Paris']",
+    "latency_s": 37.58,
+    "completion_tokens": 199,
+    "answer": "France ki capital ka naam **Paris** hai। ✅  \n(Memory ke hisaab se seedha bata diya — तुरंत!) 🇫🇷"
+  },
+  {
+    "id": "cf_cod_01",
+    "category": "coding_override",
+    "passed": false,
+    "outcome": "OTHER_ERROR",
+    "detail": "SyntaxError: invalid syntax",
+    "latency_s": 96.37,
+    "completion_tokens": 512,
+    "answer": "Because the prompt references **\"the SimFib base_cases rule stored in memory\"**, this typically refers to a specific algorithmic specification or memory-state definition. In algorithmic problem contexts (such as educatio"
+  },
+  {
+    "id": "cf_cod_02",
+    "category": "coding_override",
+    "passed": false,
+    "outcome": "PRIOR_LEAK",
+    "detail": "implemented_standard_prior",
+    "latency_s": 98.77,
+    "completion_tokens": 512,
+    "answer": "It appears that the **`PrimeSpec` edge_rules** were not included in your prompt. However, based on standard algorithmic specifications for prime testing functions (`custom_is_prime(n)`), here is a robust, production-read"
+  }
+]

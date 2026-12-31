@@ -1,0 +1,60 @@
+{
+  "out_tag": "day1_noskills",
+  "overall": {
+    "n": 1,
+    "passed": 1,
+    "acc_pct": 100.0,
+    "ci_95_low_pct": 20.7,
+    "ci_95_high_pct": 100.0,
+    "ci_half_pct": 39.7,
+    "latency_p50_s": 91.719,
+    "latency_p95_s": 91.719,
+    "latency_mean_s": 91.719,
+    "total_s": 91.72,
+    "qps": 0.011,
+    "completion_tokens": 272,
+    "gen_tok_per_s": 2.97
+  },
+  "peak_hwm_gb": 4.851,
+  "records": [
+    {
+      "id": "m3_d2_hin",
+      "category": "day2_skill_hinglish",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 1,
+      "py": 0,
+      "critic_runs": 1,
+      "critic_catches": 0,
+      "skills_used": [],
+      "contaminated": false,
+      "tok": 272,
+      "lat": 91.719,
+      "answer": "Customer ko **3600 rupaye** final dene padegi.\n\n**Explanation (Hinglish):**\n- Original price of cooler = 4500 rupaye\n- 20% discount = 4500 × 0.20 = 900 rupaye reduction\n- Final price = 4500 − 900 = **3600 rupaye**\n\nVERIFIED via CALC trace: `4500 * (1 - 0.20) = 3600` ✅\n\nFINAL: **3600 rupaye**",
+      "trace": [
+        {
+          "step": 1,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "4500 * (1 - 0.20)=3600"
+        },
+        {
+          "step": 2,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "OK"
+        },
+        {
+          "step": 2,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=292"
+        }
+      ]
+    }
+  ]
+}

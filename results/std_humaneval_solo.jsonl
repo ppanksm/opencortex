@@ -1,0 +1,10 @@
+{"id": "HumanEval/163", "passed": false, "tok": 165, "lat": 37.161, "tools": 0, "detail": "AssertionError: Test 1", "trace": []}
+{"id": "HumanEval/28", "passed": true, "tok": 75, "lat": 18.367, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/6", "passed": true, "tok": 254, "lat": 54.002, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/70", "passed": true, "tok": 249, "lat": 53.304, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/62", "passed": true, "tok": 154, "lat": 34.207, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/57", "passed": true, "tok": 159, "lat": 35.237, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/35", "passed": true, "tok": 100, "lat": 23.408, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/26", "passed": true, "tok": 146, "lat": 32.501, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/139", "passed": true, "tok": 157, "lat": 35.477, "tools": 0, "detail": "ok", "trace": []}
+{"id": "HumanEval/22", "passed": true, "tok": 122, "lat": 28.411, "tools": 0, "detail": "ok", "trace": []}

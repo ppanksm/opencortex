@@ -1,0 +1,61 @@
+{
+  "out_tag": "m31_targeted",
+  "overall": {
+    "n": 1,
+    "passed": 1,
+    "acc_pct": 100.0,
+    "ci_95_low_pct": 20.7,
+    "ci_95_high_pct": 100.0,
+    "ci_half_pct": 39.7,
+    "latency_p50_s": 173.107,
+    "latency_p95_s": 173.107,
+    "latency_mean_s": 173.107,
+    "total_s": 173.11,
+    "qps": 0.006,
+    "completion_tokens": 583,
+    "gen_tok_per_s": 3.37
+  },
+  "peak_hwm_gb": 4.882,
+  "records": [
+    {
+      "id": "m3_conf_01",
+      "category": "conflict_injection",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 1,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 0,
+      "critic_runs": 1,
+      "critic_catches": 0,
+      "skills_used": [],
+      "contaminated": false,
+      "tok": 583,
+      "lat": 173.107,
+      "answer": "**Hinglish summary:** Sensor Konkan's `max_temp_c` has a **verified conflict** — the two evidence sources disagree: **65 °C** (manual_2025) vs **72 °C** (audit_2026). Since no authoritative resolution exists in the provided evidence, the verified value cannot be single-valued.\n\n```python\n# Symbolic verification of the conflicting evidence values\nfrom fractions import Fraction\n\nevidence = {\n    \"manual_2025\": 65,\n    ",
+      "trace": [
+        {
+          "step": 1,
+          "action": "SEEK",
+          "target": "Sensor Konkan",
+          "summary": "found=3, rej=0, inj=0, conflicts=1",
+          "rejected": []
+        },
+        {
+          "step": 2,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "OK"
+        },
+        {
+          "step": 2,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=1374"
+        }
+      ]
+    }
+  ]
+}

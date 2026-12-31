@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenCortex Official Benchmark Dashboard</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-5 min-w-0">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">OpenCortex — Official Benchmark Dashboard</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+          Frozen <code class="px-1 py-0.5 rounded bg-[var(--card)] text-[var(--code-foreground)]">Nanbeige4.3-3B-Q4_K_M</code>
+          (Looped 2×, zero LoRA, Apache-2.0) · CPU-only 4-vCPU Xeon · Greedy T=0, seed=42
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--success)] font-medium">Peak RAM &lt; 4.96 GB</span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">SHA-256 Locked</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
+      <button data-tab="std" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">Standard Public LLM Benchmarks (n=80)</button>
+      <button data-tab="arch" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">OpenCortex Cognitive Suites</button>
+      <button data-tab="ref" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">Published 3B Context &amp; Caveats</button>
+    </div>
+
+    <!-- Panel 1: Standard Public Benchmarks -->
+    <div id="panel-std" class="space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">ARC-Challenge (n=30)</div>
+          <div class="text-2xl font-semibold tabular-nums mt-1">90.0%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">27/30 · CI 74.4–96.5%</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">MMLU (n=30, 0-shot)</div>
+          <div class="text-2xl font-semibold tabular-nums mt-1">70.0%</div>
+          <div class="text-xs text-[var(--warning)] mt-0.5">21/30 (7/9 hit 24t cap)</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">GSM8K (n=10 paired)</div>
+          <div class="text-2xl font-semibold tabular-nums mt-1 text-[var(--success)]">90.0%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Solo 80% → OC +10 pp</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <div class="text-xs text-[var(--muted-foreground)]">HumanEval (n=10 paired)</div>
+          <div class="text-2xl font-semibold tabular-nums mt-1">90.0%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Solo 90% · 4/4 w/ Python</div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-medium">Solo Frozen 3B vs OpenCortex (+ Tools) on Official Public Subsets</h2>
+          <div class="flex items-center gap-4 text-xs text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)] inline-block"></span>Solo 3B</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)] inline-block"></span>OpenCortex</span>
+          </div>
+        </div>
+        <div id="chart-std" class="space-y-3"></div>
+      </div>
+
+      <!-- Detailed Table -->
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
+        <table class="w-full text-xs text-left min-w-[560px]">
+          <thead class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <tr>
+              <th class="p-3">Benchmark</th>
+              <th class="p-3">n / Full</th>
+              <th class="p-3">Solo 3B</th>
+              <th class="p-3">OpenCortex</th>
+              <th class="p-3">p50 Latency</th>
+              <th class="p-3">Total Tokens</th>
+              <th class="p-3">Peak RAM</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="p-3 font-medium">ARC-Challenge</td>
+              <td class="p-3 tabular-nums">30 / 1,172</td>
+              <td class="p-3 tabular-nums">27/30 (90.0%)</td>
+              <td class="p-3 text-[var(--muted-foreground)]">— (MCQ)</td>
+              <td class="p-3 tabular-nums">3.75s</td>
+              <td class="p-3 tabular-nums">204</td>
+              <td class="p-3 tabular-nums">4.605 GB</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">MMLU (all)</td>
+              <td class="p-3 tabular-nums">30 / 14,042</td>
+              <td class="p-3 tabular-nums">21/30 (70.0%)*</td>
+              <td class="p-3 text-[var(--muted-foreground)]">— (MCQ)</td>
+              <td class="p-3 tabular-nums">5.89s</td>
+              <td class="p-3 tabular-nums">352</td>
+              <td class="p-3 tabular-nums">4.767 GB</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">GSM8K (test)</td>
+              <td class="p-3 tabular-nums">10 / 1,319</td>
+              <td class="p-3 tabular-nums">8/10 (80.0%)</td>
+              <td class="p-3 tabular-nums font-semibold text-[var(--success)]">9/10 (90.0%)</td>
+              <td class="p-3 tabular-nums">92.3s → 73.5s</td>
+              <td class="p-3 tabular-nums">4,120 → 3,380</td>
+              <td class="p-3 tabular-nums">4.460 GB</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">HumanEval (pass@1)</td>
+              <td class="p-3 tabular-nums">10 / 164</td>
+              <td class="p-3 tabular-nums">9/10 (90.0%)</td>
+              <td class="p-3 tabular-nums">9/10 (90.0%)</td>
+              <td class="p-3 tabular-nums">34.7s → 58.5s</td>
+              <td class="p-3 tabular-nums">1,581 → 2,646</td>
+              <td class="p-3 tabular-nums">4.492 GB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        *MMLU note: 7/9 misses returned empty predictions after hitting <code class="text-[var(--code-foreground)]">max_tokens=24</code>; answered items scored 21/23 (91.3%). Official score remains strictly 21/30 (70.0%).
+      </p>
+    </div>
+
+    <!-- Panel 2: Architectural Suites -->
+    <div id="panel-arch" class="hidden space-y-4">
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-medium">Where Architecture Matters Most (Same Frozen 3B, Zero Retraining)</h2>
+          <div class="flex items-center gap-4 text-xs text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)] inline-block"></span>Solo / Naive RAG</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-3)] inline-block"></span>OpenCortex</span>
+          </div>
+        </div>
+        <div id="chart-arch" class="space-y-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <div class="font-medium text-sm">Mark-IV.1 Learn-to-Tool (3 unseen APIs)</div>
+          <p class="text-[var(--muted-foreground)]">Compiled 3/3 on attempt 1 · Reuse <strong>40/40 (100%)</strong> · <strong>34/40 (85%)</strong> at 0 LLM tokens · 83–91 ms p50 (<strong>1,242×–1,279×</strong> faster than compile).</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <div class="font-medium text-sm">Mark-IV.2 Messy 6-API Torture Suite</div>
+          <p class="text-[var(--muted-foreground)]"><strong>6/6 (100%)</strong> across POST slabs, pagination, 503 retry, noisy v1→v2 + dual injections, 3-param POST (self-debugged), and missing-key <code class="text-[var(--code-foreground)]">ASK_USER</code> · 15/15 0-LLM reuse (83–137 ms).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Published Reference Context -->
+    <div id="panel-ref" class="hidden space-y-4">
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs space-y-2">
+        <div class="text-sm font-medium text-[var(--warning)]">Apples-to-Oranges Warning</div>
+        <p class="text-[var(--muted-foreground)]">
+          External published figures use <strong>full splits, BF16 weights, and different shot counts</strong> (e.g. 5-shot MMLU, 8-shot GSM8K). Our runs use <strong>fixed seed=42 subsets (n=10–30), Q4_K_M quantization, 0-shot, enable_thinking=False</strong> on a 4-core CPU.
+        </p>
+      </div>
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
+        <table class="w-full text-xs text-left min-w-[520px]">
+          <thead class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <tr>
+              <th class="p-3">Model</th>
+              <th class="p-3">MMLU</th>
+              <th class="p-3">GSM8K</th>
+              <th class="p-3">ARC-C</th>
+              <th class="p-3">HumanEval</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)] tabular-nums">
+            <tr>
+              <td class="p-3 font-medium">Llama-3.2-3B-Instruct (published)</td>
+              <td class="p-3">63.4% (5-shot)</td>
+              <td class="p-3">77.7% (8-shot)</td>
+              <td class="p-3">78.6% (0-shot)</td>
+              <td class="p-3 text-[var(--muted-foreground)]">—</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">Qwen2.5-3B / Instruct (published)</td>
+              <td class="p-3">65.6% (5-shot)</td>
+              <td class="p-3">79.1% / up to 86.7%</td>
+              <td class="p-3 text-[var(--muted-foreground)]">—</td>
+              <td class="p-3">42.1% / 74.4%</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">OpenCortex (Q4_K_M subset, &lt;4.8 GB)</td>
+              <td class="p-3">70.0% (n=30)</td>
+              <td class="p-3 font-semibold text-[var(--success)]">90.0% (n=10)</td>
+              <td class="p-3">90.0% (n=30)</td>
+              <td class="p-3">90.0% (n=10)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs space-y-1.5">
+        <div class="font-medium text-sm">Raw Limitations &amp; Next Step</div>
+        <ul class="list-disc pl-5 text-[var(--muted-foreground)] space-y-1">
+          <li><strong>Subset CI width:</strong> n=10–30 gives wide 95% CIs (±15–30 pp). Run full splits on Kaggle T4/A100 for formal leaderboard submission.</li>
+          <li><strong>Unit slip caught honestly:</strong> Real-life v2 patched <code>v2_08_ac</code> dropped decimal (<code>1.5 kW → 1500</code>); <code>gsm8k_407</code> regressed <code>7×</code> (<code>14,000 vs 2,000</code>).</li>
+          <li><strong>Single-token MMLU cap:</strong> 7/9 MMLU misses truncated at <code>max_tokens=24</code>; rerun with logprob scoring or <code>max_tokens=160</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stdData = [
+      { label: "ARC-Challenge (n=30)", solo: 90.0, oc: null, note: "Closed-book MCQ" },
+      { label: "MMLU (n=30, max=24t)", solo: 70.0, oc: null, note: "21/23 on answered" },
+      { label: "GSM8K (n=10 paired)", solo: 80.0, oc: 90.0, note: "-18% tok, -20% latency" },
+      { label: "HumanEval (n=10 paired)", solo: 90.0, oc: 90.0, note: "4/4 when Python ran" },
+    ];
+    const archData = [
+      { label: "Active Seeking (n=12)", solo: 33.3, oc: 91.7, note: "0 contaminations" },
+      { label: "Counterfactual Override (n=16)", solo: 0.0, oc: 100.0, note: "Solo 0/7 prior leaks" },
+      { label: "MaxCap Hard Shared (n=20)", solo: 15.0, oc: 90.0, note: "Peak 4.63 GB" },
+      { label: "Blind Real-Life v2 (n=8)*", solo: 50.0, oc: 87.5, note: "0 leaks, -70.9% ctx" },
+      { label: "Data Triage Struct (n=10)", solo: 20.0, oc: 100.0, note: "6.1x smaller ctx" },
+    ];
+
+    function renderBars(elId, rows, ocColorVar) {
+      const el = document.getElementById(elId);
+      el.innerHTML = rows.map(r => `
+        <div class="space-y-1 text-xs">
+          <div class="flex flex-wrap justify-between gap-2">
+            <span class="font-medium">${r.label}</span>
+            <span class="text-[var(--muted-foreground)]">${r.note}</span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-3 rounded bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+                <div class="h-full rounded bg-[var(--chart-2)]" style="width:${r.solo}%"></div>
+              </div>
+              <span class="w-12 text-right font-mono tabular-nums">${r.solo.toFixed(1)}%</span>
+            </div>
+            ${r.oc !== null ? `
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-3 rounded bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+                <div class="h-full rounded bg-[var(${ocColorVar})]" style="width:${r.oc}%"></div>
+              </div>
+              <span class="w-12 text-right font-mono tabular-nums font-semibold">${r.oc.toFixed(1)}%</span>
+            </div>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderBars("chart-std", stdData, "--chart-1");
+    renderBars("chart-arch", archData, "--chart-3");
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          const active = b.dataset.tab === target;
+          b.className = active
+            ? "tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]";
+        });
+        ["std", "arch", "ref"].forEach(id => {
+          document.getElementById("panel-" + id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

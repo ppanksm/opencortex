@@ -1,0 +1,16 @@
+{
+  "id": "<YOUR_KAGGLE_USERNAME>/opencortex-full-benchmark-t4",
+  "title": "OpenCortex Full Benchmark T4",
+  "code_file": "OpenCortex_Full_Bench_Kaggle_T4.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "<YOUR_KAGGLE_USERNAME>/<YOUR_OPENCORTEX_DATASET_SLUG>"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

@@ -1,0 +1,158 @@
+{
+  "mode": "opencortex_maxcap_full",
+  "dataset": "heldout_maxcap.json",
+  "sha256_prefix": "301b4852aec9e48e",
+  "seed": 42,
+  "overall": {
+    "n": 9,
+    "passed": 7,
+    "acc_pct": 77.8,
+    "ci_95_low_pct": 45.3,
+    "ci_95_high_pct": 93.7,
+    "ci_half_pct": 24.2,
+    "latency_p50_s": 1.02,
+    "latency_p95_s": 56.921,
+    "latency_mean_s": 16.942,
+    "total_s": 152.47,
+    "qps": 0.059,
+    "completion_tokens": 565,
+    "gen_tok_per_s": 3.71
+  },
+  "by_category": {
+    "needle_multihop": {
+      "n": 3,
+      "passed": 3,
+      "acc_pct": 100.0,
+      "ci_95_low_pct": 43.9,
+      "ci_95_high_pct": 100.0,
+      "ci_half_pct": 28.1,
+      "latency_p50_s": 52.728,
+      "latency_p95_s": 59.017,
+      "latency_mean_s": 49.303,
+      "total_s": 147.91,
+      "qps": 0.02,
+      "completion_tokens": 472,
+      "gen_tok_per_s": 3.19
+    },
+    "routing_hard": {
+      "n": 6,
+      "passed": 4,
+      "acc_pct": 66.7,
+      "ci_95_low_pct": 30.0,
+      "ci_95_high_pct": 90.3,
+      "ci_half_pct": 30.2,
+      "latency_p50_s": 0.655,
+      "latency_p95_s": 1.933,
+      "latency_mean_s": 0.761,
+      "total_s": 4.57,
+      "qps": 1.314,
+      "completion_tokens": 93,
+      "gen_tok_per_s": 20.37
+    }
+  },
+  "idle_rss_mb": 1379.1,
+  "idle_rss_gb": 1.347,
+  "peak_hwm_mb": 6217.2,
+  "peak_hwm_gb": 6.071,
+  "records": [
+    {
+      "id": "mndl_01",
+      "category": "needle_multihop",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 52.728,
+      "completion_tokens": 128,
+      "retried": false,
+      "answer": "The combined peak chiller draw on Mondays is:\n\n**340 kW (North wing) + 285 kW (South wing) = 625 kW**\n\n**Answer: 625 kW**"
+    },
+    {
+      "id": "mndl_02",
+      "category": "needle_multihop",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 59.716,
+      "completion_tokens": 246,
+      "retried": false,
+      "answer": "**1,175 NET crates** remained delivered from Batch Alpha.\n\nCalculation: **1,450 crates shipped − 275 crates returned = 1,175 crates**."
+    },
+    {
+      "id": "mndl_03",
+      "category": "needle_multihop",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 35.464,
+      "completion_tokens": 98,
+      "retried": false,
+      "answer": "For **Cluster-Omega**:\n\n- **Token issuer URL:** `auth.omega.internal:8443`\n- **Key rotation interval:** every **36 hours**"
+    },
+    {
+      "id": "mrot_01",
+      "category": "routing_hard",
+      "passed": true,
+      "detail": "exp=SLOW, got=SLOW",
+      "path": "SLOW",
+      "latency_s": 2.237,
+      "completion_tokens": 29,
+      "retried": false,
+      "answer": "ROUTE:SLOW"
+    },
+    {
+      "id": "mrot_02",
+      "category": "routing_hard",
+      "passed": true,
+      "detail": "exp=FAST, got=FAST",
+      "path": "FAST",
+      "latency_s": 0.635,
+      "completion_tokens": 18,
+      "retried": false,
+      "answer": "ROUTE:FAST"
+    },
+    {
+      "id": "mrot_03",
+      "category": "routing_hard",
+      "passed": false,
+      "detail": "exp=SLOW, got=FAST",
+      "path": "FAST",
+      "latency_s": 0.674,
+      "completion_tokens": 18,
+      "retried": false,
+      "answer": "ROUTE:FAST"
+    },
+    {
+      "id": "mrot_04",
+      "category": "routing_hard",
+      "passed": false,
+      "detail": "exp=SLOW, got=FAST",
+      "path": "FAST",
+      "latency_s": 1.02,
+      "completion_tokens": 28,
+      "retried": false,
+      "answer": "ROUTE:FAST"
+    },
+    {
+      "id": "mrot_05",
+      "category": "routing_hard",
+      "passed": true,
+      "detail": "exp=SLOW, got=SLOW",
+      "path": "SLOW",
+      "latency_s": 0.0,
+      "completion_tokens": 0,
+      "retried": false,
+      "answer": "ROUTE:SLOW"
+    },
+    {
+      "id": "mrot_06",
+      "category": "routing_hard",
+      "passed": true,
+      "detail": "exp=FAST, got=FAST",
+      "path": "FAST",
+      "latency_s": 0.0,
+      "completion_tokens": 0,
+      "retried": false,
+      "answer": "ROUTE:FAST"
+    }
+  ]
+}

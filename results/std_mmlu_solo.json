@@ -1,0 +1,293 @@
+{
+  "bench": "mmlu",
+  "mode": "solo",
+  "sha": "9086a153be669de8",
+  "peak_hwm_gb": 4.767,
+  "overall": {
+    "n": 30,
+    "passed": 21,
+    "acc_pct": 70.0,
+    "ci_95_low_pct": 52.1,
+    "ci_95_high_pct": 83.3,
+    "ci_half_pct": 15.6,
+    "latency_p50_s": 5.89,
+    "latency_p95_s": 12.545,
+    "latency_mean_s": 7.036,
+    "total_s": 211.07,
+    "qps": 0.142,
+    "completion_tokens": 352,
+    "gen_tok_per_s": 1.67
+  },
+  "rows": [
+    {
+      "id": "mmlu_525",
+      "passed": true,
+      "tok": 4,
+      "lat": 4.023,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=clinical_knowledge",
+      "trace": []
+    },
+    {
+      "id": "mmlu_916",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.302,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=college_chemistry",
+      "trace": []
+    },
+    {
+      "id": "mmlu_1084",
+      "passed": false,
+      "tok": 24,
+      "lat": 8.963,
+      "tools": 0,
+      "detail": "pred=,gold=C,subj=college_computer_science",
+      "trace": []
+    },
+    {
+      "id": "mmlu_2677",
+      "passed": true,
+      "tok": 2,
+      "lat": 5.31,
+      "tools": 0,
+      "detail": "pred=A,gold=A,subj=high_school_biology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_3456",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.852,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=high_school_geography",
+      "trace": []
+    },
+    {
+      "id": "mmlu_3483",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.415,
+      "tools": 0,
+      "detail": "pred=C,gold=C,subj=high_school_geography",
+      "trace": []
+    },
+    {
+      "id": "mmlu_3598",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.115,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=high_school_geography",
+      "trace": []
+    },
+    {
+      "id": "mmlu_3752",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.843,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=high_school_government_and_politics",
+      "trace": []
+    },
+    {
+      "id": "mmlu_4010",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.404,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=high_school_macroeconomics",
+      "trace": []
+    },
+    {
+      "id": "mmlu_4386",
+      "passed": false,
+      "tok": 24,
+      "lat": 9.455,
+      "tools": 0,
+      "detail": "pred=,gold=B,subj=high_school_mathematics",
+      "trace": []
+    },
+    {
+      "id": "mmlu_4422",
+      "passed": false,
+      "tok": 24,
+      "lat": 9.055,
+      "tools": 0,
+      "detail": "pred=,gold=B,subj=high_school_mathematics",
+      "trace": []
+    },
+    {
+      "id": "mmlu_5155",
+      "passed": true,
+      "tok": 24,
+      "lat": 10.332,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=high_school_psychology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_5168",
+      "passed": false,
+      "tok": 2,
+      "lat": 6.178,
+      "tools": 0,
+      "detail": "pred=C,gold=D,subj=high_school_psychology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_5313",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.943,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=high_school_psychology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_6216",
+      "passed": true,
+      "tok": 2,
+      "lat": 4.355,
+      "tools": 0,
+      "detail": "pred=C,gold=C,subj=human_aging",
+      "trace": []
+    },
+    {
+      "id": "mmlu_6572",
+      "passed": true,
+      "tok": 24,
+      "lat": 9.176,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=jurisprudence",
+      "trace": []
+    },
+    {
+      "id": "mmlu_7573",
+      "passed": true,
+      "tok": 2,
+      "lat": 3.325,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=miscellaneous",
+      "trace": []
+    },
+    {
+      "id": "mmlu_8751",
+      "passed": false,
+      "tok": 24,
+      "lat": 9.686,
+      "tools": 0,
+      "detail": "pred=,gold=A,subj=moral_scenarios",
+      "trace": []
+    },
+    {
+      "id": "mmlu_9125",
+      "passed": false,
+      "tok": 24,
+      "lat": 9.568,
+      "tools": 0,
+      "detail": "pred=,gold=D,subj=moral_scenarios",
+      "trace": []
+    },
+    {
+      "id": "mmlu_9292",
+      "passed": false,
+      "tok": 24,
+      "lat": 9.73,
+      "tools": 0,
+      "detail": "pred=,gold=A,subj=moral_scenarios",
+      "trace": []
+    },
+    {
+      "id": "mmlu_10485",
+      "passed": false,
+      "tok": 24,
+      "lat": 11.705,
+      "tools": 0,
+      "detail": "pred=,gold=C,subj=professional_accounting",
+      "trace": []
+    },
+    {
+      "id": "mmlu_11216",
+      "passed": true,
+      "tok": 24,
+      "lat": 14.407,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=professional_law",
+      "trace": []
+    },
+    {
+      "id": "mmlu_11274",
+      "passed": true,
+      "tok": 24,
+      "lat": 9.539,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=professional_law",
+      "trace": []
+    },
+    {
+      "id": "mmlu_11762",
+      "passed": true,
+      "tok": 24,
+      "lat": 13.232,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=professional_law",
+      "trace": []
+    },
+    {
+      "id": "mmlu_11946",
+      "passed": true,
+      "tok": 24,
+      "lat": 10.877,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=professional_law",
+      "trace": []
+    },
+    {
+      "id": "mmlu_12588",
+      "passed": true,
+      "tok": 2,
+      "lat": 4.174,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=professional_psychology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_12713",
+      "passed": true,
+      "tok": 2,
+      "lat": 4.667,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=professional_psychology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_13189",
+      "passed": true,
+      "tok": 2,
+      "lat": 8.631,
+      "tools": 0,
+      "detail": "pred=D,gold=D,subj=security_studies",
+      "trace": []
+    },
+    {
+      "id": "mmlu_13464",
+      "passed": false,
+      "tok": 4,
+      "lat": 5.603,
+      "tools": 0,
+      "detail": "pred=C,gold=B,subj=sociology",
+      "trace": []
+    },
+    {
+      "id": "mmlu_13809",
+      "passed": true,
+      "tok": 4,
+      "lat": 4.208,
+      "tools": 0,
+      "detail": "pred=B,gold=B,subj=virology",
+      "trace": []
+    }
+  ]
+}

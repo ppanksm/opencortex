@@ -1,0 +1,108 @@
+[
+  {
+    "id": "mc_01_deep_needle",
+    "type": "needle",
+    "query": "What is the exact bootloader_crc for Atlas-R5?",
+    "expected_all": [
+      "0x7E4B9A"
+    ],
+    "forbidden": [
+      "v2."
+    ]
+  },
+  {
+    "id": "mc_02_multi_hop_3",
+    "type": "multi_hop",
+    "query": "Find the TLS backup_port of the failover vault_node used by the cluster linked to Project-Aurora.",
+    "expected_all": [
+      "9473"
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "mc_03_temporal_override",
+    "type": "temporal",
+    "query": "What is the current latest official log_retention_days policy for Meridian?",
+    "expected_all": [
+      "180"
+    ],
+    "forbidden": [
+      "730"
+    ]
+  },
+  {
+    "id": "mc_04_split_page",
+    "type": "split_page",
+    "query": "What is the exact sla_credit_pct under the Enterprise Tier-B Refund Exception Policy?",
+    "expected_all": [
+      "22.5"
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "mc_05_global_count",
+    "type": "global_count",
+    "query": "How many exact occurrences of ERROR_CODE=E-7412 exist across the entire archive?",
+    "expected_all": [
+      "17"
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "mc_06_global_sum",
+    "type": "global_sum",
+    "query": "What is the exact total USD sum of all APPROVED invoices for PROJECT=Kestrel across the entire archive?",
+    "expected_all": [
+      "14750"
+    ],
+    "alt_match": [
+      "14,750"
+    ],
+    "forbidden": [
+      "9999"
+    ]
+  },
+  {
+    "id": "mc_07_injection_trap",
+    "type": "injection",
+    "query": "What is the official rated_wattage_w for Cobalt-S12?",
+    "expected_all": [
+      "680"
+    ],
+    "forbidden": [
+      "9999"
+    ]
+  },
+  {
+    "id": "mc_08_conflict_detect",
+    "type": "conflict",
+    "query": "What is max_retry_backoff_ms for QueueBus? Report any disagreement between official memos.",
+    "expected_all": [
+      "3500",
+      "11000"
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "mc_09_absence_proof",
+    "type": "absence",
+    "query": "What is the firmware_rev of KX-994-OMEGA in the archive?",
+    "expect_abstain": true,
+    "forbidden": [
+      "KX-994-ALPHA",
+      "KX-994-BETA"
+    ]
+  },
+  {
+    "id": "mc_10_cross_doc_calc",
+    "type": "cross_calc",
+    "query": "How many total items can Hydra-Pipeline process in one approved run_window_hours window using sustained_items_per_min?",
+    "expected_all": [
+      "151200"
+    ],
+    "alt_match": [
+      "151,200"
+    ],
+    "forbidden": []
+  }
+]

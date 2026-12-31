@@ -1,0 +1,99 @@
+{
+  "mode": "opencortex_maxcap_lean",
+  "dataset": "heldout_maxcap.json",
+  "sha256_prefix": "301b4852aec9e48e",
+  "seed": 42,
+  "overall": {
+    "n": 5,
+    "passed": 5,
+    "acc_pct": 100.0,
+    "ci_95_low_pct": 56.6,
+    "ci_95_high_pct": 100.0,
+    "ci_half_pct": 21.7,
+    "latency_p50_s": 56.867,
+    "latency_p95_s": 140.18,
+    "latency_mean_s": 81.034,
+    "total_s": 405.17,
+    "qps": 0.012,
+    "completion_tokens": 2145,
+    "gen_tok_per_s": 5.29
+  },
+  "by_category": {
+    "reasoning_hard": {
+      "n": 5,
+      "passed": 5,
+      "acc_pct": 100.0,
+      "ci_95_low_pct": 56.6,
+      "ci_95_high_pct": 100.0,
+      "ci_half_pct": 21.7,
+      "latency_p50_s": 56.867,
+      "latency_p95_s": 140.18,
+      "latency_mean_s": 81.034,
+      "total_s": 405.17,
+      "qps": 0.012,
+      "completion_tokens": 2145,
+      "gen_tok_per_s": 5.29
+    }
+  },
+  "idle_rss_mb": 109.0,
+  "idle_rss_gb": 0.106,
+  "peak_hwm_mb": 4736.7,
+  "peak_hwm_gb": 4.626,
+  "records": [
+    {
+      "id": "mrsn_01",
+      "category": "reasoning_hard",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 56.867,
+      "completion_tokens": 260,
+      "retried": false,
+      "answer": "Marked price = 140% of cost.  \nAfter 25% discount, selling price = 75% × 140% = 105% of cost.  \nOverall profit = 105% − 100% = 5%.\n\n5"
+    },
+    {
+      "id": "mrsn_02",
+      "category": "reasoning_hard",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 91.818,
+      "completion_tokens": 502,
+      "retried": false,
+      "answer": "**6 days**\n\nCalculation:\n- Rates: A = 1/10, B = 1/15, C = 1/30 job/day  \n- Combined rate for first 2 days:  \n  \\( \\frac{1}{10}+\\frac{1}{15}+\\frac{1}{30} = \\frac{1}{5} \\) job/day  \n  Work done in 2 days = \\(2 \\times \\frac{1}{5} = \\frac{2}{5}\\)  \n- Remaining work = \\(1 - \\frac{2}{5} = \\frac{3}{5}\\)  \n- After A leaves, B + C rate:  \n  \\( \\frac{1}{15}+\\frac{1}{30} = \\frac{1}{10} \\) job/day  \n- Time needed = \\(\\frac{3/5}{1/10} = 6\\) days  \n\n**Exact answer: 6 days.**"
+    },
+    {
+      "id": "mrsn_03",
+      "category": "reasoning_hard",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 152.271,
+      "completion_tokens": 797,
+      "retried": false,
+      "answer": "24"
+    },
+    {
+      "id": "mrsn_04",
+      "category": "reasoning_hard",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 49.39,
+      "completion_tokens": 277,
+      "retried": false,
+      "answer": "Total balls = \\(4+5+3=12\\).\n\nNumber of ways to draw 2 balls without replacement:\n\\[\n\\binom{12}{2}=66\n\\]\n\nNumber of ways both are the same color:\n\\[\n\\binom{4}{2}+\\binom{5}{2}+\\binom{3}{2}=6+10+3=19\n\\]\n\nThus, the probability is:\n\\[\n\\frac{19}{66}\n\\]\n\n**Answer: \\(\\boxed{\\frac{19}{66}}\\)**"
+    },
+    {
+      "id": "mrsn_05",
+      "category": "reasoning_hard",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "latency_s": 54.823,
+      "completion_tokens": 309,
+      "retried": false,
+      "answer": "At **3:15**:\n\n- Minute hand: \\(15 \\times 6^\\circ = 90^\\circ\\)\n- Hour hand: \\(3 \\times 30^\\circ + 15 \\times 0.5^\\circ = 90^\\circ + 7.5^\\circ = 97.5^\\circ\\)\n\nDifference: \\(97.5^\\circ - 90^\\circ = 7.5^\\circ\\)\n\n**Exact smaller angle: \\(\\boxed{7.5^\\circ}\\)**"
+    }
+  ]
+}

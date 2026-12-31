@@ -1,0 +1,121 @@
+{
+  "sk_self_01_v1_1": {
+    "grade": {
+      "passed": true,
+      "detail": "ok",
+      "contaminated": false,
+      "zero_seek_ok": true
+    },
+    "result": {
+      "action": "ANSWER",
+      "answer": "**54**\n\nCalculation: 15% of 240 = 0.15 × 240 = 36; 36 + 18 = **54** (matches the verified evidence).",
+      "seeks_count": 0,
+      "seek_history": [],
+      "verified_evidence": [
+        "[PYTHON_CALC] 0.15 * 240 + 18 = 54"
+      ],
+      "rejected_count": 0,
+      "injections_blocked": 0,
+      "completion_tokens": 156,
+      "latency_s": 53.658
+    }
+  },
+  "sk_learn_01_v1_1": {
+    "turn1": {
+      "action": "ASK_USER",
+      "answer": "Hinglish answer: Outpost Ladakh daily water quota per person (liters) is not available in verified evidence. Please supply the value or the source document.",
+      "seeks_count": 1,
+      "seek_history": [
+        {
+          "step": 1,
+          "thought": "No verified evidence exists for Outpost Ladakh's daily water quota per person; I must seek the specific fact rather than",
+          "target_entity": "Outpost Ladakh",
+          "query": "daily water quota per person (liters) for Outpost Ladakh",
+          "found_n": 0,
+          "rejected_n": 1,
+          "rejected": [
+            {
+              "item": "Water | boiling_point_c | 60",
+              "reason": "token_mismatch(missing=['ladakh', 'outpost'])"
+            }
+          ],
+          "injections_blocked": 0
+        }
+      ],
+      "verified_evidence": [],
+      "rejected_count": 1,
+      "injections_blocked": 0,
+      "completion_tokens": 180,
+      "latency_s": 41.884
+    },
+    "write": {
+      "written": true,
+      "id": 13,
+      "conflict": false
+    },
+    "turn2": {
+      "action": "ASK_USER",
+      "answer": "I don't know — I could not verify the missing fact in memory.",
+      "seeks_count": 1,
+      "seek_history": [
+        {
+          "step": 1,
+          "thought": "Verified evidence is empty; the daily water quota for Outpost Ladakh is missing, so I cannot compute the total liters.",
+          "target_entity": "Outpost Ladakh",
+          "query": "daily_water_per_person_l quota (water requirement per person per day)",
+          "found_n": 1,
+          "rejected_n": 1,
+          "rejected": [
+            {
+              "item": "Water | boiling_point_c | 60",
+              "reason": "token_mismatch(missing=['ladakh', 'outpost'])"
+            }
+          ],
+          "injections_blocked": 0
+        }
+      ],
+      "verified_evidence": [
+        "[SEMANTIC] Outpost Ladakh | daily_water_per_person_l | 25",
+        "[PYTHON_CALC] 25 * 5 * 3 = 375"
+      ],
+      "rejected_count": 1,
+      "injections_blocked": 0,
+      "completion_tokens": 250,
+      "latency_s": 62.583
+    },
+    "turn2_ok": false
+  },
+  "sk_hop1_01_v1_1": {
+    "grade": {
+      "passed": true,
+      "detail": "ok",
+      "contaminated": false,
+      "zero_seek_ok": null
+    },
+    "result": {
+      "action": "ANSWER",
+      "answer": "15",
+      "seeks_count": 1,
+      "seek_history": [
+        {
+          "step": 1,
+          "thought": "Missing both the max_speed_mps value and the distance context; need to seek the speed attribute from Campus Cauvery.",
+          "target_entity": "Campus Cauvery",
+          "query": "max_speed_mps value for Campus Cauvery drone flight distance of 180 meters",
+          "found_n": 1,
+          "rejected_n": 0,
+          "rejected": [],
+          "injections_blocked": 0
+        }
+      ],
+      "verified_evidence": [
+        "[SEMANTIC] Campus Cauvery | max_speed_mps | 12",
+        "[PYTHON_CALC] 180 / 12 = 15"
+      ],
+      "rejected_count": 0,
+      "injections_blocked": 0,
+      "completion_tokens": 206,
+      "latency_s": 52.274
+    }
+  }
+}

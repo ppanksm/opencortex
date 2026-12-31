@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "action": "ANSWER",
+  "answer": "375 liters",
+  "seeks_count": 1,
+  "seek_history": [
+    {
+      "step": 1,
+      "thought": "Verified evidence is empty; the daily water quota for Outpost Ladakh is missing, so I cannot compute liters without gues",
+      "target_entity": "Outpost Ladakh",
+      "query": "daily_water_per_person_l quota (water requirement per person per day)",
+      "found_n": 1,
+      "rejected_n": 1,
+      "rejected": [
+        {
+          "item": "Water | boiling_point_c | 60",
+          "reason": "token_mismatch(missing=['ladakh', 'outpost'])"
+        }
+      ],
+      "injections_blocked": 0
+    }
+  ],
+  "verified_evidence": [
+    "[SEMANTIC] Outpost Ladakh | daily_water_per_person_l | 25",
+    "[PYTHON_CALC] 5 * 25 * 3 = 375",
+    "[PYTHON_CALC_ERROR] Could not parse expression: 5 * 25 * 3 = 375"
+  ],
+  "rejected_count": 1,
+  "injections_blocked": 0,
+  "completion_tokens": 265,
+  "latency_s": 83.232
+}

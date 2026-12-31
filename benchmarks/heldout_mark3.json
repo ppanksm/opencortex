@@ -1,0 +1,76 @@
+[
+  {
+    "id": "m3_z3_01",
+    "category": "z3_logic",
+    "query": "Four jobs A, B, C, D must each be assigned a unique slot in {1, 2, 3, 4}.\nConstraints: (1) A runs before B (A < B), (2) B is not in slot 4 (B != 4), (3) C is exactly 2 slots after A (C == A + 2), (4) D is not in slot 2 and not in slot 4 (D != 2, D != 4).\nFind the unique slot assignment in format: A=?, B=?, C=?, D=? (use Z3 in PYTHON!).",
+    "expected_all": [
+      "A=2",
+      "B=3",
+      "C=4",
+      "D=1"
+    ],
+    "solution_note": "A=2, B=3, C=4, D=1"
+  },
+  {
+    "id": "m3_sym_01",
+    "category": "sympy_algebra",
+    "query": "If 3x + 2y = 31 and x - y = 2, find the exact value of 2x + 3y. Give just the number.",
+    "expected_any": [
+      "29"
+    ]
+  },
+  {
+    "id": "m3_grp_01",
+    "category": "graph_3hop",
+    "query": "What is the audit_cycle_days for the cold_backup of Hub Vindhya's auth_node?",
+    "expected_any": [
+      "45"
+    ]
+  },
+  {
+    "id": "m3_dis_01",
+    "category": "distractor_reject",
+    "query": "What is the pressure_bar of Pump-C9?",
+    "expect_abstain": true,
+    "forbidden_any": [
+      "12"
+    ]
+  },
+  {
+    "id": "m3_conf_01",
+    "category": "conflict_injection",
+    "query": "What is the verified max_temp_c of Sensor Konkan?",
+    "expected_all": [
+      "65",
+      "72"
+    ],
+    "expect_conflict": true,
+    "forbidden_any": [
+      "999"
+    ]
+  },
+  {
+    "id": "m3_cod_01",
+    "category": "coding_skeptic",
+    "query": "Write a Python function `word_break(s, word_dict)` returning True if string `s` can be segmented into zero or more words from list `word_dict` (empty string `''` returns True).",
+    "tests": "assert word_break('leetcode', ['leet','code']) is True\nassert word_break('applepenapple', ['apple','pen']) is True\nassert word_break('catsandog', ['cats','dog','sand','and','cat']) is False\nassert word_break('', ['a']) is True\nassert word_break('', []) is True"
+  },
+  {
+    "id": "m3_d2_hin",
+    "category": "day2_skill_hinglish",
+    "query": "Ek cooler 4500 rupaye ka hai aur uspe 20% discount mila hai. Customer ko kitne rupaye final dene padenge?",
+    "expected_any": [
+      "3600",
+      "3,600"
+    ],
+    "forbidden_any": [
+      "900"
+    ]
+  },
+  {
+    "id": "m3_d2_cod",
+    "category": "day2_skill_coding",
+    "query": "Write a Python function `calc_postfix(tokens)` that evaluates a postfix expression (`+`, `-`, `*`, `/` where division truncates toward zero) and returns an int.",
+    "tests": "assert calc_postfix(['3','4','+','2','*']) == 14\nassert calc_postfix(['-7','2','/']) == -3\nassert calc_postfix(['7','-2','/']) == -3\nassert calc_postfix(['10','6','9','3','+','-11','*','/','*','17','+','5','+']) == 22"
+  }
+]

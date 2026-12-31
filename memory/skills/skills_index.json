@@ -1,0 +1,60 @@
+[
+  {
+    "id": "sk_hinglish_discount",
+    "title": "Hinglish discount final price",
+    "domain": "hinglish",
+    "triggers": [
+      "discount",
+      "kitne",
+      "final",
+      "rupaye",
+      "sale",
+      "bache"
+    ],
+    "lesson": "When a Hinglish query asks final payable price after X% discount, compute price * (1 - X/100) via CALC or PYTHON — do NOT return the discount amount alone.",
+    "md_file": "sk_hinglish_discount.md",
+    "source_task": "hv2_01_postmortem",
+    "created_at": "2026-12-28T10:16:33+00:00",
+    "uses": 1,
+    "wins": 1,
+    "active": true
+  },
+  {
+    "id": "sk_trunc_div",
+    "title": "Truncate division toward zero",
+    "domain": "coding",
+    "triggers": [
+      "truncat",
+      "toward zero",
+      "postfix",
+      "rpn",
+      "division"
+    ],
+    "lesson": "In Python, // floors toward -infinity (-7 // 2 == -4). To truncate toward zero, ALWAYS use int(a / b) so -7/2 == -3 and 7/-2 == -3.",
+    "md_file": "sk_trunc_div.md",
+    "source_task": "pi_cod_01_postmortem",
+    "created_at": "2026-12-28T10:16:33+00:00",
+    "uses": 2,
+    "wins": 1,
+    "active": true
+  },
+  {
+    "id": "sk_dp_empty",
+    "title": "Empty string and empty list DP guard",
+    "domain": "coding",
+    "triggers": [
+      "word_break",
+      "segment",
+      "empty string",
+      "word_dict",
+      "dp"
+    ],
+    "lesson": "Initialize dp[0] = True and handle empty string/empty dictionary cleanly before looping. Include assert fn(\"\", []) and assert fn(\"\", [\"a\"]) in tests.",
+    "md_file": "sk_dp_empty.md",
+    "source_task": "pi_cod_02_postmortem",
+    "created_at": "2026-12-28T10:16:33+00:00",
+    "uses": 1,
+    "wins": 0,
+    "active": true
+  }
+]

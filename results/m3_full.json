@@ -1,0 +1,56 @@
+{
+  "out_tag": "full",
+  "overall": {
+    "n": 1,
+    "passed": 0,
+    "acc_pct": 0.0,
+    "ci_95_low_pct": 0.0,
+    "ci_95_high_pct": 79.3,
+    "ci_half_pct": 39.7,
+    "latency_p50_s": 233.936,
+    "latency_p95_s": 233.936,
+    "latency_mean_s": 233.936,
+    "total_s": 233.94,
+    "qps": 0.004,
+    "completion_tokens": 882,
+    "gen_tok_per_s": 3.77
+  },
+  "peak_hwm_gb": 4.893,
+  "records": [
+    {
+      "id": "m3_cod_01",
+      "category": "coding_skeptic",
+      "passed": false,
+      "detail": "RecursionError: maximum recursion depth exceeded",
+      "action": "ANSWER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 0,
+      "critic_runs": 1,
+      "critic_catches": 0,
+      "skills_used": [
+        "sk_dp_empty"
+      ],
+      "contaminated": false,
+      "tok": 882,
+      "lat": 233.936,
+      "answer": "PYTHON\n```python\nfrom typing import List\n\ndef word_break(s: str, word_dict: List[str]) -> bool:\n    \"\"\"\n    Returns True if string `s` can be segmented into zero or more words\n    from `word_dict`. Empty string returns True.\n    \"\"\"\n    # Guard: empty string / empty dict handled cleanly\n    assert word_break(\"\", []) is True\n    assert word_break(\"\", [\"a\"]) is True\n    assert word_break(\"\", [\"a\", \"b\"]) is True\n\n    wo",
+      "trace": [
+        {
+          "step": 1,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "OK"
+        },
+        {
+          "step": 1,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=1841"
+        }
+      ]
+    }
+  ]
+}

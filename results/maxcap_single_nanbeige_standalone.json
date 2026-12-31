@@ -1,0 +1,77 @@
+{
+  "mode": "single_nanbeige_standalone",
+  "dataset": "heldout_maxcap.json",
+  "sha256_prefix": "301b4852aec9e48e",
+  "seed": 42,
+  "overall": {
+    "n": 3,
+    "passed": 2,
+    "acc_pct": 66.7,
+    "ci_95_low_pct": 20.8,
+    "ci_95_high_pct": 93.9,
+    "ci_half_pct": 36.5,
+    "latency_p50_s": 121.799,
+    "latency_p95_s": 168.814,
+    "latency_mean_s": 136.485,
+    "total_s": 409.46,
+    "qps": 0.007,
+    "completion_tokens": 1133,
+    "gen_tok_per_s": 2.77
+  },
+  "by_category": {
+    "needle_multihop": {
+      "n": 3,
+      "passed": 2,
+      "acc_pct": 66.7,
+      "ci_95_low_pct": 20.8,
+      "ci_95_high_pct": 93.9,
+      "ci_half_pct": 36.5,
+      "latency_p50_s": 121.799,
+      "latency_p95_s": 168.814,
+      "latency_mean_s": 136.485,
+      "total_s": 409.46,
+      "qps": 0.007,
+      "completion_tokens": 1133,
+      "gen_tok_per_s": 2.77
+    }
+  },
+  "idle_rss_mb": 51.9,
+  "idle_rss_gb": 0.051,
+  "peak_hwm_mb": 4789.5,
+  "peak_hwm_gb": 4.677,
+  "records": [
+    {
+      "id": "mndl_01",
+      "category": "needle_multihop",
+      "passed": true,
+      "detail": "ok",
+      "path": "SOLO",
+      "latency_s": 113.619,
+      "completion_tokens": 293,
+      "retried": false,
+      "answer": "The combined peak chiller draw on Mondays is:\n\n- **North wing:** 340 kW  \n- **South wing:** 285 kW  \n\n**Combined peak chiller draw = 340 kW + 285 kW = 625 kW**\n\n**Answer: 625 kW**"
+    },
+    {
+      "id": "mndl_02",
+      "category": "needle_multihop",
+      "passed": false,
+      "detail": "missing:['1175', '1,175']",
+      "path": "SOLO",
+      "latency_s": 174.038,
+      "completion_tokens": 512,
+      "retried": false,
+      "answer": "**NET crates from Batch Alpha remained delivered = Shipped − Returned**\n\n- Shipped: **1,450 crates**\n- Returned: **275 crates**\n\n**Calculation:**  \n**1,450 − 27"
+    },
+    {
+      "id": "mndl_03",
+      "category": "needle_multihop",
+      "passed": true,
+      "detail": "ok",
+      "path": "SOLO",
+      "latency_s": 121.799,
+      "completion_tokens": 328,
+      "retried": false,
+      "answer": "For **Cluster-Omega**:\n\n- **Token issuer URL:** `auth.omega.internal:8443`  \n- **Key rotation interval:** **every 36 hours**\n\nThese are stated in **MEMO-A** (token issuer URL) and **MEMO-B** (key rotation interval)."
+    }
+  ]
+}

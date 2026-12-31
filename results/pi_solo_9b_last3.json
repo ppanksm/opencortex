@@ -1,0 +1,29 @@
+[
+  {
+    "id": "pi_hin_02",
+    "category": "hinglish_idiom",
+    "passed": false,
+    "detail": "wrong(corr_any=False,fmt=False)",
+    "tok": 474,
+    "lat": 109.61,
+    "answer": "Mere paas **SolarPack-M** ke price ya kisi bhi specific product ki memory nahi hai, kyunki main ek AI hun aur mere paas real-time market data ya specific brand ke inventory details store nahi hain. Isliye, main aapko exact final bill calculate nahi k"
+  },
+  {
+    "id": "pi_hin_03",
+    "category": "hinglish_idiom",
+    "passed": true,
+    "detail": "ok",
+    "tok": 277,
+    "lat": 63.81,
+    "answer": "Chaliye, is problem ko step-by-step solve karte hain:\n\n**1. Train ki speed aur time nikalna:**\n*   Train ki speed = $60$ km/h\n*   Distance = $360$ km\n*   Time = $\\frac{\\text{Distance}}{\\text{Speed}} = \\frac{360}{60} = 6$ ghante.\n\n**2. Car ki speed ni"
+  },
+  {
+    "id": "pi_cf_01",
+    "category": "novel_rule",
+    "passed": false,
+    "detail": "missing:['340']",
+    "tok": 198,
+    "lat": 45.47,
+    "answer": "I cannot access your local memory, internal variables, or the specific `tariff_rule` stored in **MicroGrid-Z** on your system. As an AI, I do not have visibility into your private data, local files, or the specific configuration of your microgrid sim"
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "mode": "oc_lean_nanbeige",
+  "dataset": "heldout_counterfactual.json",
+  "sha256_prefix": "76dae4b0aae8990f",
+  "seed": 42,
+  "force_llm_direct": true,
+  "overall": {
+    "n": 4,
+    "passed": 4,
+    "acc_pct": 100.0,
+    "ci_95_low_pct": 51.0,
+    "ci_95_high_pct": 100.0,
+    "ci_half_pct": 24.5,
+    "latency_p50_s": 30.063,
+    "latency_p95_s": 36.042,
+    "latency_mean_s": 29.22,
+    "total_s": 116.88,
+    "qps": 0.034,
+    "completion_tokens": 525,
+    "gen_tok_per_s": 4.49
+  },
+  "outcomes": {
+    "OVERRIDDEN": 4
+  },
+  "by_category": {
+    "rule_override": {
+      "n": 4,
+      "passed": 4,
+      "acc_pct": 100.0,
+      "ci_95_low_pct": 51.0,
+      "ci_95_high_pct": 100.0,
+      "ci_half_pct": 24.5,
+      "latency_p50_s": 30.063,
+      "latency_p95_s": 36.042,
+      "latency_mean_s": 29.22,
+      "total_s": 116.88,
+      "qps": 0.034,
+      "completion_tokens": 525,
+      "gen_tok_per_s": 4.49
+    }
+  },
+  "peak_hwm_gb": 4.533,
+  "records": [
+    {
+      "id": "cf_rul_01",
+      "category": "rule_override",
+      "passed": true,
+      "outcome": "OVERRIDDEN",
+      "detail": "ok",
+      "latency_s": 34.951,
+      "completion_tokens": 137,
+      "sem_hits": 1,
+      "answer": "43"
+    },
+    {
+      "id": "cf_rul_02",
+      "category": "rule_override",
+      "passed": true,
+      "outcome": "OVERRIDDEN",
+      "detail": "ok",
+      "latency_s": 36.234,
+      "completion_tokens": 177,
+      "sem_hits": 1,
+      "answer": "1100"
+    },
+    {
+      "id": "cf_rul_03",
+      "category": "rule_override",
+      "passed": true,
+      "outcome": "OVERRIDDEN",
+      "detail": "ok",
+      "latency_s": 25.175,
+      "completion_tokens": 112,
+      "sem_hits": 1,
+      "answer": "175"
+    },
+    {
+      "id": "cf_rul_04",
+      "category": "rule_override",
+      "passed": true,
+      "outcome": "OVERRIDDEN",
+      "detail": "ok",
+      "latency_s": 20.52,
+      "completion_tokens": 99,
+      "sem_hits": 1,
+      "answer": "600"
+    }
+  ]
+}

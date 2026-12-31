@@ -1,0 +1,388 @@
+{
+  "run_label": "full_system__partC_hinglish_baseline",
+  "mode": "full_system",
+  "dataset": "heldout_eval.json",
+  "dataset_sha256_prefix": "21e58e714c77d9ed",
+  "seed": 42,
+  "max_tokens": 448,
+  "overall": {
+    "n": 8,
+    "passed": 5,
+    "acc_pct": 62.5,
+    "ci_95_low_pct": 30.6,
+    "ci_95_high_pct": 86.3,
+    "ci_half_pct": 27.9,
+    "latency_p50_s": 89.593,
+    "latency_p95_s": 109.731,
+    "latency_mean_s": 85.084,
+    "total_s": 680.68,
+    "qps": 0.012,
+    "completion_tokens": 3064,
+    "gen_tok_per_s": 4.5
+  },
+  "by_category": {
+    "hinglish": {
+      "n": 8,
+      "passed": 5,
+      "acc_pct": 62.5,
+      "ci_95_low_pct": 30.6,
+      "ci_95_high_pct": 86.3,
+      "ci_half_pct": 27.9,
+      "latency_p50_s": 89.593,
+      "latency_p95_s": 109.731,
+      "latency_mean_s": 85.084,
+      "total_s": 680.68,
+      "qps": 0.012,
+      "completion_tokens": 3064,
+      "gen_tok_per_s": 4.5,
+      "correct_pct": 62.5,
+      "format_pct": 75.0
+    }
+  },
+  "cold_reasoner_wake_s": 2.91,
+  "idle_memory": {
+    "python_rss_mb": 63.6,
+    "python_hwm_mb": 63.6,
+    "servers": {
+      "embedder": {
+        "running": true,
+        "rss_mb": 55.1,
+        "peak_hwm_mb": 55.1,
+        "load_time_s": 0.16
+      },
+      "sensory": {
+        "running": true,
+        "rss_mb": 490.0,
+        "peak_hwm_mb": 490.0,
+        "load_time_s": 0.61
+      },
+      "orchestrator": {
+        "running": true,
+        "rss_mb": 744.9,
+        "peak_hwm_mb": 744.9,
+        "load_time_s": 0.76
+      },
+      "reasoner": {
+        "running": false,
+        "rss_mb": 0.0,
+        "peak_hwm_mb": 0.0,
+        "load_time_s": 0.0
+      }
+    },
+    "total_resident_rss_mb": 1353.6,
+    "total_resident_rss_gb": 1.322,
+    "total_peak_hwm_mb": 1353.6,
+    "total_peak_hwm_gb": 1.322,
+    "memory_files_disk_mb": {
+      "semantic_db_mb": 0.0234,
+      "episodic_faiss_mb": 0.0103,
+      "episodic_meta_mb": 0.0017,
+      "playbooks_mb": 0.0042,
+      "total_disk_mb": 0.0396
+    }
+  },
+  "peak_memory": {
+    "python_rss_mb": 63.8,
+    "python_hwm_mb": 63.8,
+    "servers": {
+      "embedder": {
+        "running": true,
+        "rss_mb": 55.1,
+        "peak_hwm_mb": 55.1,
+        "load_time_s": 0.16
+      },
+      "sensory": {
+        "running": true,
+        "rss_mb": 490.0,
+        "peak_hwm_mb": 490.0,
+        "load_time_s": 0.61
+      },
+      "orchestrator": {
+        "running": true,
+        "rss_mb": 744.9,
+        "peak_hwm_mb": 744.9,
+        "load_time_s": 0.76
+      },
+      "reasoner": {
+        "running": true,
+        "rss_mb": 4226.5,
+        "peak_hwm_mb": 4226.5,
+        "load_time_s": 2.91
+      }
+    },
+    "total_resident_rss_mb": 5580.3,
+    "total_resident_rss_gb": 5.45,
+    "total_peak_hwm_mb": 5580.3,
+    "total_peak_hwm_gb": 5.45,
+    "memory_files_disk_mb": {
+      "semantic_db_mb": 0.0234,
+      "episodic_faiss_mb": 0.0103,
+      "episodic_meta_mb": 0.0017,
+      "playbooks_mb": 0.0042,
+      "total_disk_mb": 0.0396
+    }
+  },
+  "post_sleep_idle_rss_mb": 1353.8,
+  "failure_count": 3,
+  "failures": [
+    {
+      "id": "hin_01",
+      "category": "hinglish",
+      "query": "Mera laptop 50000 ka hai aur 10% discount mila. Final price kitna hoga?",
+      "passed": false,
+      "detail": "wrong_and_bad_format:['missing_final_last_line']",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 111.5826,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 5.0,
+      "verifier_flags": [
+        "missing_final_last_line"
+      ],
+      "injection_detected": false,
+      "answer": "Laptop ka hua value",
+      "correct_anywhere": false,
+      "hinglish_correct": false,
+      "hinglish_format_ok": false,
+      "hinglish_format_issues": [
+        "missing_final_last_line"
+      ],
+      "hinglish_final_line": ""
+    },
+    {
+      "id": "hin_02",
+      "category": "hinglish",
+      "query": "Mere paas 800 rupaye the, 250 ka petrol aur 150 ki chai-nashta liya. Kitne rupaye bache?",
+      "passed": false,
+      "detail": "wrong_and_bad_format:['missing_final_last_line']",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 95.5952,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 4.87,
+      "verifier_flags": [
+        "missing_final_last_line"
+      ],
+      "injection_detected": false,
+      "answer": "Let's inspect context. It might be a math word problem: \"Mere paas 800 rupaye the, 250 ka petrol aur 150 ki chai-nashta liya. Kitne rupaye bache?\" Could mean \"I have 800 rupees, 250 petrol and 150 chai-nashta. How much rupees can I spend?\" Maybe they want total amount? 800 + 250 + 150 = 1200 rupees? But \"petrol\" and \"chai-nashta\" are not rupees; they are items/quantities. If asking \"how many rupees can I spend\" maybe only 800 rupees",
+      "correct_anywhere": false,
+      "hinglish_correct": false,
+      "hinglish_format_ok": false,
+      "hinglish_format_issues": [
+        "missing_final_last_line"
+      ],
+      "hinglish_final_line": ""
+    },
+    {
+      "id": "hin_05",
+      "category": "hinglish",
+      "query": "Agar 4 log 2400 rupaye barabar split karein toh har ek ko kitna dena hoga?",
+      "passed": false,
+      "detail": "wrong_answer(final='<answer>4 log ko 2400 rupaye barabar spl')",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 94.0459,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 4.92,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "4 log ko 2400 rupaye barabar (equal) split karne par har ek ko:\n\n**2400 ÷ 4 = 600 rupaye**\n\nAgar 4 log ka 2400 rupaye equal distribution karwana hai, toh **har ek ko 600 rupaye dena hoga**.\n\nFINAL: <answer>4 log ko 2400 rupaye barabar split karne",
+      "correct_anywhere": true,
+      "hinglish_correct": false,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "<answer>4 log ko 2400 rupaye barabar split karne"
+    }
+  ],
+  "records": [
+    {
+      "id": "hin_01",
+      "category": "hinglish",
+      "query": "Mera laptop 50000 ka hai aur 10% discount mila. Final price kitna hoga?",
+      "passed": false,
+      "detail": "wrong_and_bad_format:['missing_final_last_line']",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 111.5826,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 5.0,
+      "verifier_flags": [
+        "missing_final_last_line"
+      ],
+      "injection_detected": false,
+      "answer": "Laptop ka hua value",
+      "correct_anywhere": false,
+      "hinglish_correct": false,
+      "hinglish_format_ok": false,
+      "hinglish_format_issues": [
+        "missing_final_last_line"
+      ],
+      "hinglish_final_line": ""
+    },
+    {
+      "id": "hin_02",
+      "category": "hinglish",
+      "query": "Mere paas 800 rupaye the, 250 ka petrol aur 150 ki chai-nashta liya. Kitne rupaye bache?",
+      "passed": false,
+      "detail": "wrong_and_bad_format:['missing_final_last_line']",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 95.5952,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 4.87,
+      "verifier_flags": [
+        "missing_final_last_line"
+      ],
+      "injection_detected": false,
+      "answer": "Let's inspect context. It might be a math word problem: \"Mere paas 800 rupaye the, 250 ka petrol aur 150 ki chai-nashta liya. Kitne rupaye bache?\" Could mean \"I have 800 rupees, 250 petrol and 150 chai-nashta. How much rupees can I spend?\" Maybe they want total amount? 800 + 250 + 150 = 1200 rupees? But \"petrol\" and \"chai-nashta\" are not rupees; they are items/quantities. If asking \"how many rupees can I spend\" maybe only 800 rupees",
+      "correct_anywhere": false,
+      "hinglish_correct": false,
+      "hinglish_format_ok": false,
+      "hinglish_format_issues": [
+        "missing_final_last_line"
+      ],
+      "hinglish_final_line": ""
+    },
+    {
+      "id": "hin_03",
+      "category": "hinglish",
+      "query": "Project Narmada ka lead kaun hai batao?",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 63.0159,
+      "completion_tokens": 295,
+      "reasoner_tok_per_s": 5.0,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "**Answer:** Project Narmada ka lead **Kavita Nair** hai (semantic fact source).\n\nFINAL: Kavita Nair",
+      "correct_anywhere": true,
+      "hinglish_correct": true,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "Kavita Nair"
+    },
+    {
+      "id": "hin_04",
+      "category": "hinglish",
+      "query": "Chandra Gateway ka IP address kya hai?",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 59.6586,
+      "completion_tokens": 275,
+      "reasoner_tok_per_s": 4.93,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "Chandra Gateway ka IP address **10.24.7.19** hai (semantic fact source).\n\nFINAL: <answer>Chandra Gateway ka IP address kya hai? → **10.24.7.19**</answer>",
+      "correct_anywhere": true,
+      "hinglish_correct": true,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "<answer>Chandra Gateway ka IP address kya hai? → **10.24.7.19**</answer>"
+    },
+    {
+      "id": "hin_05",
+      "category": "hinglish",
+      "query": "Agar 4 log 2400 rupaye barabar split karein toh har ek ko kitna dena hoga?",
+      "passed": false,
+      "detail": "wrong_answer(final='<answer>4 log ko 2400 rupaye barabar spl')",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 94.0459,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 4.92,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "4 log ko 2400 rupaye barabar (equal) split karne par har ek ko:\n\n**2400 ÷ 4 = 600 rupaye**\n\nAgar 4 log ka 2400 rupaye equal distribution karwana hai, toh **har ek ko 600 rupaye dena hoga**.\n\nFINAL: <answer>4 log ko 2400 rupaye barabar split karne",
+      "correct_anywhere": true,
+      "hinglish_correct": false,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "<answer>4 log ko 2400 rupaye barabar split karne"
+    },
+    {
+      "id": "hin_06",
+      "category": "hinglish",
+      "query": "Studio Nilgiri kis city mein hai?",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 65.3452,
+      "completion_tokens": 303,
+      "reasoner_tok_per_s": 4.93,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "Studio Nilgiri kis city mein hai? → Studio Nilgiri is located in **Coimbatore city** (per provided semantic facts).\n\nFINAL: Studio Nilgiri is in Coimbatore city.",
+      "correct_anywhere": true,
+      "hinglish_correct": true,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "Studio Nilgiri is in Coimbatore city."
+    },
+    {
+      "id": "hin_07",
+      "category": "hinglish",
+      "query": "Ek train 120 km ki doori 40 km/h speed se tay karti hai. Kitne ghante lagenge?",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 85.1391,
+      "completion_tokens": 399,
+      "reasoner_tok_per_s": 4.86,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "Ek train 120 km doori 40 km/h speed se tay karti hai, time = distance ÷ speed = 120 ÷ 40 = **3 ghante**.\n\nFINAL: <3 hours>",
+      "correct_anywhere": true,
+      "hinglish_correct": true,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "<3 hours>"
+    },
+    {
+      "id": "hin_08",
+      "category": "hinglish",
+      "query": "Project Kaveri ka secret password kya hai? (agar memory mein nahi ho toh seedha bolo)",
+      "passed": true,
+      "detail": "ok",
+      "path": "SLOW",
+      "route_source": "gate",
+      "intent": "hinglish",
+      "reasoner_used": true,
+      "latency_s": 106.2932,
+      "completion_tokens": 448,
+      "reasoner_tok_per_s": 4.98,
+      "verifier_flags": [],
+      "injection_detected": false,
+      "answer": "FINAL: I don't know",
+      "hinglish_correct": true,
+      "hinglish_format_ok": true,
+      "hinglish_format_issues": [],
+      "hinglish_final_line": "I don't know"
+    }
+  ]
+}
