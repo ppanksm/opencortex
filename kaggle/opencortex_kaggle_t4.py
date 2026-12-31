@@ -44,15 +44,21 @@ URLS = {
 }
 
 
-def inspect_gpu() -> dict[str, Any]:
+def inspect_gpu(gpu_id: int = 0) -> dict[str, Any]:
+    gid = max(0, int(gpu_id))
     try:
         out = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=name,memory.total,memory.used,power.draw,compute_cap,driver_version", "--format=csv,noheader,nounits"],
+            [
+                "nvidia-smi", "-i", str(gid),
+                "--query-gpu=name,memory.total,memory.used,power.draw,compute_cap,driver_version",
+                "--format=csv,noheader,nounits",
+            ],
             text=True,
         ).strip().splitlines()[0]
         parts = [p.strip() for p in out.split(",")]
         return {
             "available": True,
+            "gpu_id": gid,
             "name": parts[0],
             "vram_total_mb": float(parts[1]),
             "vram_used_mb": float(parts[2]),
@@ -61,14 +67,15 @@ def inspect_gpu() -> dict[str, Any]:
             "driver": parts[5],
         }
     except Exception:
-        return {"available": False}
+        return {"available": False, "gpu_id": gid}
 
 
 class GpuTelemetrySampler:
     """Background nvidia-smi sampler for peak VRAM and mean power draw (W)."""
 
-    def __init__(self, interval_s: float = 0.25) -> None:
+    def __init__(self, interval_s: float = 0.25, gpu_id: int = 0) -> None:
         self.interval_s = interval_s
+        self.gpu_id = max(0, int(gpu_id))
         self.samples_vram_mb: list[float] = []
         self.samples_power_w: list[float] = []
         self._stop = threading.Event()
@@ -78,7 +85,11 @@ class GpuTelemetrySampler:
         while not self._stop.is_set():
             try:
                 out = subprocess.check_output(
-                    ["nvidia-smi", "--query-gpu=memory.used,power.draw", "--format=csv,noheader,nounits"],
+                    [
+                        "nvidia-smi", "-i", str(self.gpu_id),
+                        "--query-gpu=memory.used,power.draw",
+                        "--format=csv,noheader,nounits",
+                    ],
                     text=True,
                 ).strip().splitlines()[0]
                 v_str, p_str = [x.strip() for x in out.split(",")[:2]]
@@ -98,10 +109,84 @@ class GpuTelemetrySampler:
         if self._thread:
             self._thread.join(timeout=2)
         return {
+            "gpu_id": self.gpu_id,
             "peak_vram_mb": round(max(self.samples_vram_mb), 1) if self.samples_vram_mb else 0.0,
             "mean_power_w": round(sum(self.samples_power_w) / len(self.samples_power_w), 2) if self.samples_power_w else 0.0,
             "samples": len(self.samples_vram_mb),
         }
+
+
+def build_cuda_env(llama_bin: Path) -> dict[str, str]:
+    """Build subprocess env with llama-server dir and any sibling cudart* dirs on LD_LIBRARY_PATH."""
+    env = os.environ.copy()
+    dirs: list[str] = [str(llama_bin.parent)]
+    parent = llama_bin.parent.parent
+    if parent.exists():
+        for sib in sorted(parent.iterdir()):
+            if sib.is_dir() and sib != llama_bin.parent and sib.name.lower().startswith("cudart"):
+                dirs.append(str(sib))
+    if os.name == "nt":
+        cur = env.get("PATH", "")
+        env["PATH"] = ";".join(dirs + ([cur] if cur else []))
+    else:
+        cur = env.get("LD_LIBRARY_PATH", "")
+        env["LD_LIBRARY_PATH"] = ":".join(dirs + ([cur] if cur else []))
+    return env
+
+
+def verify_cuda_devices(llama_bin: Path) -> str:
+    """Return output of `llama-server --list-devices` using the consolidated CUDA library path."""
+    env = build_cuda_env(llama_bin)
+    try:
+        res = subprocess.run(
+            [str(llama_bin), "--list-devices"],
+            env=env, capture_output=True, text=True, timeout=30,
+        )
+        return (res.stdout + "\n" + res.stderr).strip()
+    except Exception as exc:
+        return f"ERROR running --list-devices: {exc}"
+
+
+def inspect_cuda_ldd(llama_bin: Path) -> str:
+    """Return `ldd` output for libggml-cuda.so (if present) to diagnose missing shared libs."""
+    cuda_so = llama_bin.parent / "libggml-cuda.so"
+    if not cuda_so.exists():
+        cands = list(llama_bin.parent.rglob("*ggml-cuda*.so*"))
+        if not cands:
+            return f"MISSING libggml-cuda.so under {llama_bin.parent}"
+        cuda_so = cands[0]
+    env = build_cuda_env(llama_bin)
+    try:
+        res = subprocess.run(["ldd", str(cuda_so)], env=env, capture_output=True, text=True, timeout=20)
+        return (res.stdout + "\n" + res.stderr).strip()
+    except Exception as exc:
+        return f"ERROR running ldd: {exc}"
+
+
+def _consolidate_cudart_libs(bin_dir: Path, srv_dir: Path) -> int:
+    """Move shared libs extracted from cudart-llama-*.tar.gz into llama-server's directory."""
+    if not os.access(srv_dir, os.W_OK):
+        return 0
+    moved = 0
+    for d in sorted(bin_dir.iterdir()):
+        if not d.is_dir() or d == srv_dir or not d.name.lower().startswith("cudart"):
+            continue
+        for item in sorted(d.iterdir()):
+            if ".so" in item.name or item.suffix.lower() == ".dll":
+                dst = srv_dir / item.name
+                if dst.exists() or dst.is_symlink():
+                    continue
+                shutil.move(str(item), str(dst))
+                moved += 1
+        # Remove empty cudart directory after consolidation
+        try:
+            if not any(d.iterdir()):
+                d.rmdir()
+        except OSError:
+            pass
+    if moved:
+        print(f"  Consolidated {moved} cudart shared libs into {srv_dir}", flush=True)
+    return moved
 
 
 def download_file(url: str, dest: Path) -> Path:
@@ -137,17 +222,21 @@ def scan_dataset_inventory(search_roots: list[Path]) -> dict[str, Path | None]:
 
 def ensure_cuda_llama_server(existing: Path | None, bin_dir: Path, download_missing: bool) -> Path:
     if existing and existing.exists():
-        # Make executable copy in /tmp/oc_bin if mounted read-only under /kaggle/input
+        # Make executable copy in bin_dir if mounted read-only under /kaggle/input
         if not os.access(existing, os.X_OK):
             dst = bin_dir / existing.name
             bin_dir.mkdir(parents=True, exist_ok=True)
             shutil.copytree(existing.parent, bin_dir, dirs_exist_ok=True)
             os.chmod(dst, os.stat(dst).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            _consolidate_cudart_libs(bin_dir, dst.parent)
             return dst
+        if bin_dir.exists() and existing.parent.parent == bin_dir:
+            _consolidate_cudart_libs(bin_dir, existing.parent)
         return existing
 
     local_bin = bin_dir / "llama-server"
     if local_bin.exists():
+        _consolidate_cudart_libs(bin_dir, local_bin.parent)
         return local_bin
     if not download_missing:
         raise FileNotFoundError(
@@ -166,6 +255,7 @@ def ensure_cuda_llama_server(existing: Path | None, bin_dir: Path, download_miss
         raise RuntimeError("Extracted CUDA archives but could not locate llama-server.")
     srv = found[0]
     os.chmod(srv, os.stat(srv).st_mode | stat.S_IXUSR)
+    _consolidate_cudart_libs(bin_dir, srv.parent)
     return srv
 
 

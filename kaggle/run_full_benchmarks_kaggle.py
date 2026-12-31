@@ -60,8 +60,10 @@ from opencortex_kaggle_t4 import (
     GpuTelemetrySampler,
     download_file,
     ensure_cuda_llama_server,
+    inspect_cuda_ldd,
     inspect_gpu,
     scan_dataset_inventory,
+    verify_cuda_devices,
 )
 from src.llm_runtime import LlamaServer
 from src.metrics import summarize_results
@@ -222,17 +224,20 @@ def chat_mcq_grammar1(
         "stream": False,
     }
     t0 = time.perf_counter()
-    r = requests.post(f"{srv.base_url}/v1/chat/completions", json=payload, timeout=timeout_s)
+    r = srv._session.post(f"{srv.base_url}/v1/chat/completions", json=payload, timeout=timeout_s)
     dt = time.perf_counter() - t0
     if r.status_code != 200:
         raise RuntimeError(f"grammar1 HTTP {r.status_code}: {r.text[:400]}")
     data = r.json()
     content = (data["choices"][0].get("message", {}).get("content") or "").strip().upper()
     usage = data.get("usage", {})
+    timings = data.get("timings", {})
     return {
         "content": content,
         "completion_tokens": int(usage.get("completion_tokens", 1)),
         "latency_s": dt,
+        "prompt_per_second": float(timings.get("prompt_per_second", 0.0)),
+        "predicted_per_second": float(timings.get("predicted_per_second", 0.0)),
     }
 
 
@@ -318,15 +323,17 @@ def _write_summary_and_report(
     summary["paired_comparisons"] = paired
 
     shard_sfx = f"_s{args.shard_id}of{args.num_shards}" if args.num_shards > 1 else ""
-    sum_path = out_dir / f"kaggle_full_benchmark_summary{shard_sfx}.json"
+    tag_sfx = f"_{args.summary_tag}" if getattr(args, "summary_tag", "") else ""
+    sfx = tag_sfx or shard_sfx
+    sum_path = out_dir / f"kaggle_full_benchmark_summary{sfx}.json"
     sum_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     lines = [
         f"# OpenCortex Full Kaggle GPU Benchmark Report ({quant})",
         "",
         f"- **Generated (UTC):** {summary['timestamp_utc']}",
-        f"- **Model:** `{model_name}` (`100%` frozen, zero LoRA/retraining, `kv_cache=q8_0`, `-ngl {args.ngl}`)",
-        f"- **GPU:** `{gpu.get('name', 'CPU-only')}` ({gpu.get('vram_total_mb', 0):.0f} MB VRAM)",
+        f"- **Model:** `{model_name}` (`100%` frozen, zero LoRA/retraining, `kv_cache=q8_0`, `-ngl {args.ngl}`, `-np 1`)",
+        f"- **GPU:** `{gpu.get('name', 'CPU-only')}` (id `{gpu.get('gpu_id', 0)}`, {gpu.get('vram_total_mb', 0):.0f} MB VRAM)",
         f"- **Protocol:** `MCQ={args.mcq_mode}`, `MMLU few-shot={args.mmlu_fewshot}`, `local_subset={bool(args.local_official)}`, `shards={args.shard_id}/{args.num_shards}`",
         "",
         "| Benchmark | Mode | Status | `n` / Expected | Accuracy | 95% Wilson CI | p50 | Total Tok | Peak VRAM | Mean W | Est. Wh/q |",
@@ -348,7 +355,7 @@ def _write_summary_and_report(
                 f"- **{b}** (`n={p['paired_n']}`): both pass `{p['both_pass']}`, both fail `{p['both_fail']}`, "
                 f"**OpenCortex-only pass `{p['opencortex_only_pass']}`**, Solo-only pass `{p['solo_only_pass']}`"
             )
-    rep_path = out_dir / f"KAGGLE_FULL_REPORT{shard_sfx}.md"
+    rep_path = out_dir / f"KAGGLE_FULL_REPORT{sfx}.md"
     rep_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\nSaved summary -> {sum_path}\nSaved report  -> {rep_path}", flush=True)
 
@@ -383,7 +390,7 @@ def run_one(
         f"total={expected_n} already_done={len(done)} sha={data_sha} ===",
         flush=True,
     )
-    sampler = GpuTelemetrySampler(interval_s=0.5)
+    sampler = GpuTelemetrySampler(interval_s=0.5, gpu_id=max(0, args.gpu_id))
     sampler.start()
     stopped_early = False
     t_start = time.perf_counter()
@@ -556,6 +563,9 @@ def main() -> None:
     ap.add_argument("--local-official", action="store_true", help="Use bundled benchmarks/official/ subsets instead of HF downloads")
     ap.add_argument("--dry-run", action="store_true", help="Validate dataset loading, prompts, grammar & config without starting llama-server")
     ap.add_argument("--prefetch-only", action="store_true", help="Download missing CUDA llama-server and GGUF weights then exit (safe before 2xT4 sharding)")
+    ap.add_argument("--gpu-probe-only", action="store_true", help="Start llama-server, verify CUDA offload + VRAM delta + grammar1 speed, then exit")
+    ap.add_argument("--allow-cpu-fallback", action="store_true", help="Allow continuing even if NVIDIA GPU offload verification fails")
+    ap.add_argument("--summary-tag", default="", help="Optional suffix for summary JSON/MD to avoid collisions on parallel GPUs")
     ap.add_argument("--limit", type=int, default=0, help="0 = full unmodified split")
     ap.add_argument("--resume", action="store_true", default=True)
     ap.add_argument("--no-resume", action="store_false", dest="resume")
@@ -572,6 +582,7 @@ def main() -> None:
     ap.add_argument("--merge-shards", action="store_true")
     args = ap.parse_args()
 
+    mon_gpu_id = max(0, args.gpu_id)
     if args.gpu_id >= 0:
         os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu_id)
 
@@ -598,6 +609,8 @@ def main() -> None:
 
     loaded: dict[str, tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], str]] = {}
     for b in benches:
+        if args.gpu_probe_only:
+            break
         items, fs_bank, sha = load_full_dataset(
             b, cache_dir=cache_dir, search_roots=roots,
             local_official=args.local_official, mmlu_fewshot=args.mmlu_fewshot,
@@ -622,7 +635,7 @@ def main() -> None:
         print("DRY-RUN OK — no LLM server started.")
         return
 
-    gpu = inspect_gpu()
+    gpu = inspect_gpu(mon_gpu_id)
     print("GPU:", json.dumps(gpu), flush=True)
     ngl = args.ngl if gpu.get("available") else 0
     if not gpu.get("available"):
@@ -641,6 +654,7 @@ def main() -> None:
                 download_file(URLS[q], ROOT / "models" / f"Nanbeige4.3-3B-{q}.gguf")
         if args.include_opencortex_suites and inv["embedder"] is None and args.download_missing:
             download_file(URLS["embedder"], ROOT / "models" / "all-MiniLM-L6-v2-Q8_0.gguf")
+        print("CUDA devices:\n" + verify_cuda_devices(llama_bin), flush=True)
         print("PREFETCH OK — binaries and models ready.")
         return
 
@@ -651,15 +665,70 @@ def main() -> None:
                 raise FileNotFoundError(f"Model {q} not found. Pass --download-missing to fetch from HuggingFace.")
             mp = download_file(URLS[q], ROOT / "models" / f"Nanbeige4.3-3B-{q}.gguf")
 
+        if gpu.get("available") and ngl > 0:
+            devs = verify_cuda_devices(llama_bin)
+            print(f"=== CUDA DEVICE CHECK (gpu_id={mon_gpu_id}) ===\n{devs}", flush=True)
+
+        before_vram = inspect_gpu(mon_gpu_id).get("vram_used_mb", 0.0) if gpu.get("available") else 0.0
         srv = LlamaServer(
-            f"kfull_{q}_{args.shard_id}", mp, args.port,
+            f"kfull_{q}_{args.shard_id}_{mon_gpu_id}", mp, args.port,
             ctx_size=args.ctx, threads=4, kv_cache_type="q8_0",
             n_gpu_layers=ngl, binary_path=llama_bin,
-            extra_args=["-b", "512", "-ub", "256"],
+            extra_args=["-b", "512", "-ub", "256", "-np", "1"],
+            verbose_log=True,
         )
         run_meta: dict[str, Any] = {}
         srv.start(timeout_s=120.0)
         try:
+            # Verify real GPU offload before spending hours running benchmarks!
+            if gpu.get("available") and ngl > 0:
+                log_txt = srv.log_path.read_text(encoding="utf-8", errors="replace") if srv.log_path.exists() else ""
+                interesting = [
+                    ln for ln in log_txt.splitlines()
+                    if any(tok in ln.lower() for tok in ("cuda", "offload", "ggml_cuda", "vram", "kv buffer", "error", "failed", "warning"))
+                ]
+                print("=== LLAMA-SERVER GPU INIT LOG ===")
+                for ln in interesting[:35]:
+                    print(" ", ln, flush=True)
+                after_info = inspect_gpu(mon_gpu_id)
+                after_vram = float(after_info.get("vram_used_mb", 0.0))
+                delta_vram = after_vram - float(before_vram)
+                print(
+                    f"=== GPU VRAM CHECK (gpu_id={mon_gpu_id}): before={before_vram:.1f} MB after={after_vram:.1f} MB "
+                    f"delta={delta_vram:.1f} MB load_time={srv.load_time_s:.2f}s ===",
+                    flush=True,
+                )
+                if delta_vram < 1000.0 and not args.allow_cpu_fallback:
+                    print("=== FULL LLAMA-SERVER LOG TAIL ===", flush=True)
+                    print(log_txt[-3000:], flush=True)
+                    print("=== LDD libggml-cuda.so ===", flush=True)
+                    print(inspect_cuda_ldd(llama_bin), flush=True)
+                    raise RuntimeError(
+                        f"GPU OFFLOAD CHECK FAILED on gpu_id={mon_gpu_id}: VRAM delta was only {delta_vram:.1f} MB "
+                        f"(< 1000 MB). llama-server silently fell back to CPU! Refusing to waste GPU quota."
+                    )
+
+                # Timed 1-warmup + 2-probe grammar1 check
+                probe_prompt = "Answer with ONLY the single letter (A, B).\n\nQuestion: What is 2 + 2?\nA) 3\nB) 4\nAnswer:"
+                w = chat_mcq_grammar1(srv, probe_prompt, ["A", "B"])
+                p1 = chat_mcq_grammar1(srv, probe_prompt.replace("2 + 2", "5 + 5").replace("3", "9").replace("4", "10"), ["A", "B"])
+                p2 = chat_mcq_grammar1(srv, probe_prompt.replace("2 + 2", "3 + 6").replace("3", "8").replace("4", "9"), ["A", "B"])
+                print(
+                    f"=== GPU PROBE OK: warmup={w['latency_s']:.3f}s ({w['content']}) | "
+                    f"p1={p1['latency_s']:.3f}s pp={p1['prompt_per_second']:.0f}t/s tg={p1['predicted_per_second']:.1f}t/s ({p1['content']}) | "
+                    f"p2={p2['latency_s']:.3f}s pp={p2['prompt_per_second']:.0f}t/s tg={p2['predicted_per_second']:.1f}t/s ({p2['content']}) ===",
+                    flush=True,
+                )
+                if max(p1["latency_s"], p2["latency_s"]) > 2.5 and not args.allow_cpu_fallback:
+                    raise RuntimeError(
+                        f"GPU PROBE TOO SLOW ({p1['latency_s']:.2f}s / {p2['latency_s']:.2f}s > 2.5s for 1 token!). "
+                        "Aborting to inspect backend."
+                    )
+
+            if args.gpu_probe_only:
+                print("GPU-PROBE-ONLY PASSED — exiting cleanly.", flush=True)
+                return
+
             for b in benches:
                 items, fs_bank, sha = loaded[b]
                 modes = ["solo"] if b in ("arc_c", "mmlu") else (["solo", "opencortex"] if args.modes == "both" else [args.modes])

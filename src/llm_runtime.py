@@ -44,6 +44,7 @@ class LlamaServer:
         host: str = "127.0.0.1",
         n_gpu_layers: int = 0,
         binary_path: Path | None = None,
+        verbose_log: bool = False,
     ) -> None:
         self.name = name
         self.model_path = Path(model_path)
@@ -56,6 +57,7 @@ class LlamaServer:
         self.host = host
         self.n_gpu_layers = int(n_gpu_layers)
         self.binary_path = Path(binary_path) if binary_path else LLAMA_SERVER_BIN
+        self.verbose_log = bool(verbose_log)
         self.base_url = f"http://{host}:{port}"
         self.proc: subprocess.Popen | None = None
         self.load_time_s: float = 0.0
@@ -68,6 +70,23 @@ class LlamaServer:
     @property
     def is_running(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
+
+    def _lib_dirs(self) -> list[str]:
+        """Return binary dir plus any sibling cudart* shared-library dirs (llama.cpp tarballs extract separately)."""
+        dirs: list[str] = [str(self.binary_path.parent)]
+        parent = self.binary_path.parent.parent
+        if parent.exists():
+            for sib in sorted(parent.iterdir()):
+                if sib.is_dir() and sib != self.binary_path.parent and sib.name.lower().startswith("cudart"):
+                    dirs.append(str(sib))
+        # Deduplicate while preserving order
+        seen: set[str] = set()
+        out: list[str] = []
+        for d in dirs:
+            if d not in seen:
+                seen.add(d)
+                out.append(d)
+        return out
 
     def start(self, timeout_s: float = 90.0) -> None:
         if self.is_running:
@@ -86,8 +105,9 @@ class LlamaServer:
             "-t", str(self.threads),
             "-ngl", str(self.n_gpu_layers),
             "--no-warmup",
-            "--log-disable",
         ]
+        if not (self.verbose_log or self.n_gpu_layers > 0):
+            cmd.append("--log-disable")
         if self.embedding:
             cmd.extend(["--embedding", "--pooling", "mean"])
         else:
@@ -97,11 +117,15 @@ class LlamaServer:
         cmd.extend(self.extra_args)
 
         env = os.environ.copy()
-        lib_dir = str(self.binary_path.parent)
+        lib_dirs = self._lib_dirs()
         if os.name == "nt":
-            env["PATH"] = f"{lib_dir};{env.get('PATH', '')}"
+            joined = ";".join(lib_dirs)
+            cur = env.get("PATH", "")
+            env["PATH"] = f"{joined};{cur}" if cur else joined
         else:
-            env["LD_LIBRARY_PATH"] = f"{lib_dir}:{env.get('LD_LIBRARY_PATH', '')}"
+            joined = ":".join(lib_dirs)
+            cur = env.get("LD_LIBRARY_PATH", "")
+            env["LD_LIBRARY_PATH"] = f"{joined}:{cur}" if cur else joined
 
         t0 = time.perf_counter()
         self._log_file = open(self.log_path, "w")
