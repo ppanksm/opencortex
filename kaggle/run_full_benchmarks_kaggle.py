@@ -51,7 +51,11 @@ from benchmarks.run_standard_eval import (
     _solve_gsm8k_opencortex,
     _solve_humaneval_opencortex,
 )
-from kaggle.opencortex_kaggle_t4 import (
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+
+from opencortex_kaggle_t4 import (
     URLS,
     GpuTelemetrySampler,
     download_file,
@@ -515,7 +519,7 @@ def run_one(
 def _run_optional_opencortex_suites(llama_bin: Path, model_path: Path, embed_path: Path | None, quant: str, ngl: int) -> None:
     if embed_path is not None:
         print("\n=== OPTIONAL: Running Mark-I.1 Active Seeker GPU Suite ===", flush=True)
-        from kaggle.opencortex_kaggle_t4 import run_mark1_gpu_benchmark
+        from opencortex_kaggle_t4 import run_mark1_gpu_benchmark
 
         run_mark1_gpu_benchmark(llama_bin, model_path, embed_path, quant, cache_prompt=True, n_gpu_layers=ngl)
     else:
