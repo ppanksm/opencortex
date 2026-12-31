@@ -44,7 +44,7 @@ External published scores below are included **solely for rough scale context** 
 - **MMLU (`9` misses):** `7` truncated at `max_tokens=24` (`1084, 4386, 4422, 8751, 9125, 9292, 10485`) + `2` wrong picks (`mmlu_5168` `C vs D`, `mmlu_13464` `C vs B`).
 - **GSM8K:**
   - `Solo` (`2` misses): `gsm8k_13` (`2.0 vs 18.0`), `gsm8k_198` (`280.0 vs 320.0`) — **both fixed by OpenCortex (`18.0`, `320.0`)!**
-  - `OpenCortex` (`1` miss): `gsm8k_407` (`14000.0 vs 2000.0` — `7×` misread of problem multiplier despite tool execution).
+  - `OpenCortex` (`1` miss): `gsm8k_407` (`14000.0 vs 2000.0` — computed `PYTHON_OK: 2000` on steps 1 & 2, then overwrote with `14000` on step 3 due to missing duplicate-tool / convergence guard; fixed in `run_standard_eval.py`).
 - **HumanEval:**
   - `Solo` (`1` miss): `HumanEval/163` (`AssertionError: Test 1`).
   - `OpenCortex` (`1` miss): `HumanEval/139` (`AssertionError`, skipped `PYTHON` tool `tl=0`).

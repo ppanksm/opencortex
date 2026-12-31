@@ -123,6 +123,8 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
     )
     ev: list[str] = []
     trace: list[dict[str, Any]] = []
+    seen_tools: dict[tuple[str, str], str] = {}
+    ok_nums: list[str] = []
     tot_tok = 0
     tot_lat = 0.0
     tools = 0
@@ -141,24 +143,46 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
         raw = strip_think_tags(res["content"] or "").strip()
         parsed = parse_raw_action(raw)
         if parsed["action"] == "CALC":
+            key = ("CALC", re.sub(r"\s+", " ", parsed["payload"].strip()))
+            if key in seen_tools:
+                val_s = seen_tools[key]
+                trace.append({"step": step, "act": "LOOP_GUARD", "out": val_s})
+                last_ans = f"#### {val_s}"
+                break
             tools += 1
             val = safe_eval_symbolic(parsed["payload"])
             if val is not None:
+                val_s = str(val)
+                seen_tools[key] = val_s
                 ev.append(f"[CALC] {parsed['payload']} = {val} -> Done! Emit ANSWER: #### {val}")
-                trace.append({"step": step, "act": "CALC", "out": str(val)})
+                trace.append({"step": step, "act": "CALC", "out": val_s})
                 last_ans = f"#### {val}"
+                if val_s in ok_nums:
+                    break
+                ok_nums.append(val_s)
             else:
                 ev.append(f"[CALC_ERR] Could not evaluate: {parsed['payload']}")
                 trace.append({"step": step, "act": "CALC_ERR", "out": parsed["payload"][:60]})
             continue
         if parsed["action"] == "PYTHON":
+            key = ("PYTHON", re.sub(r"\s+", " ", parsed["payload"].strip()))
+            if key in seen_tools:
+                val_s = seen_tools[key]
+                trace.append({"step": step, "act": "LOOP_GUARD", "out": val_s})
+                last_ans = f"#### {val_s}"
+                break
             tools += 1
             ok, out = exec_symbolic_python(parsed["payload"], timeout_s=5.0)
             tag = "PYTHON_OK" if ok else "PYTHON_ERR"
+            out_last = out.strip().splitlines()[-1].strip() if (ok and out.strip()) else ""
             ev.append(f"[{tag}] {out}" + (" -> Verified! Emit ANSWER: #### <exact number>." if ok else ""))
             trace.append({"step": step, "act": tag, "out": out[:80]})
-            if ok:
-                last_ans = f"#### {out.strip().splitlines()[-1]}" if out.strip() else last_ans
+            if ok and out_last:
+                seen_tools[key] = out_last
+                last_ans = f"#### {out_last}"
+                if out_last in ok_nums:
+                    break
+                ok_nums.append(out_last)
             continue
         last_ans = parsed["answer"].strip() or raw
         trace.append({"step": step, "act": "ANSWER", "out": last_ans[:60]})

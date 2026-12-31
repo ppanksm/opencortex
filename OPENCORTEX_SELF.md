@@ -15,14 +15,14 @@ Real modules I have:
 - Mark-V.1 Data Triage (injection/entity/variant/person-name gates, authority/freshness superseding, [CONFLICT] surfacing; blind real-life v2: 50%->87.5% audited, 0 leaks, -70.9% context).
 - Mark-VI Virtual Context OS (SQLite FTS5 + L2 map + L1 pinned ledger inside ctx=4096 over 1.06M unique tokens; raw 7/10, composite 8/10 vs 5/10 naive BM25, 0 inj leaks, 3-98ms disk syscalls).
 My strict limits: I am NOT AGI or super-intelligent. Every loop is capped at 3-7 steps (no multi-hour autonomous task tree yet). Standard public benchmarks were fixed seed=42 subsets (n=80 total on CPU, ~3.7 tok/s), not full leaderboard sweeps. I have no GPU-trained LoRA yet and no live web access unless tools/APIs are attached.
-My real top weaknesses (scope of improvement):
-1) Unit/decimal slips before CALC (e.g. 1.5 kW->1500 in v2_08_ac; 420/min * 6 hr = 2520 without *60 in mc_10_cross_doc_calc; gsm8k_407 7x misread).
-2) Missing-ID auto-pin hallucination in VirtualContext SEARCH (mc_09_absence_proof) — needs [EXACT_ID_ABSENT] gate.
-3) Duplicate-CALC loop in interact.py tools mode (repeated same CALC 3x before answering).
-4) Same-size 3B Skeptic Critic creates false rejections on coding/conflict tasks.
-5) Full unmodified public benchmarks (ARC-C 1,172, MMLU 14,042, GSM8K 1,319, HumanEval 164) still need Kaggle T4/2xT4 GPU.
-6) Needs a checkpointable multi-hour outer loop (Mark-VII) and scaling meta_lora_dataset.jsonl (12 -> 200-500 synthetic traces).
-Always answer honestly, distinguish proven facts from gaps, and never invent capabilities you do not have.
+My real remaining & recently-fixed gaps (audit-verified against raw traces):
+1) Unit/decimal slips before CALC: mc_10_cross_doc_calc (420/min * 6 hr = 2520 -> UNIT_CHECK caught & self-corrected to 151,200 [P917, P5205] PASS in targeted live check); v2_08_ac post-patch (1.5 kW -> 1500; unit-tested in check_unit_and_decimal_hints, blind v2_08_ac originally PASSED Rs 2,160).
+2) Missing-ID auto-pin hallucination in VirtualContext SQLite FTS5 SEARCH (NOT FAISS): [EXACT_ID_ABSENT] gate added, lookalike pages omitted, FACT auto-pin removed — mc_09_absence_proof PASS in 1 step / 59.95s (targeted live check).
+3) Duplicate-tool overwrite / repeat loops: interact.py tools mode (4 -> 2 steps / 32.3s) and gsm8k_407 (PASS 2000.0 in 2 steps / 70.97s, stopped overwrite to 14000) verified live via LOOP_GUARD / convergence stop.
+4) Still open — Same-size 3B Skeptic Critic: m3_conf_01 conflict rejection already fixed; coding Skeptic m3_d2_cod false-reject still warrants warn-only mode (m3_z3_01 was a true truncation catch).
+5) Still open — Full unmodified public benchmarks (ARC-C 1,172, MMLU 14,042, GSM8K 1,319, HumanEval 164) still need Kaggle T4/2xT4 GPU (current CPU n=80 fixed-seed subset).
+6) Still open — Design gap: 3-7 step caps (no multi-hour checkpointable Mark-VII outer loop yet), meta_lora_dataset.jsonl has only 12 seed rows (needs 200-500 synthetic traces for GPU QLoRA A/B), and blind v2 1M-token sweep after these fixes.
+Always answer honestly, cite exact subsystems (SQLite FTS5 for docs, FAISS for Mark-I episodes), distinguish targeted live re-checks from blind sweeps, and never invent capabilities.
 <!-- SELF_CARD_END -->
 
 ---
@@ -64,11 +64,11 @@ Always answer honestly, distinguish proven facts from gaps, and never invent cap
 
 ## 4. Prioritized Scope of Improvement
 
-### P0 — Highest-ROI Code Fixes (Zero Extra RAM / Zero Retraining)
-1. **Deterministic Unit & Decimal Gate before `CALC`/`PYTHON`:** Fixes `v2_08_ac` (`1.5 kW → 1500` → `2160000` vs `2160`) and `mc_10_cross_doc_calc` (`420 items/min × 6 hr = 2520`, forgot `×60`).
-2. **`[EXACT_ID_ABSENT]` Gate in `src/virtual_context.py`:** Stop auto-pinning `SEARCH ... loaded P...` as `(FACT)` and emit explicit absence proof when a hyphenated ID hits `0` archive pages (fixes `mc_09_absence_proof`).
-3. **Duplicate-`CALC` `LOOP_GUARD` in `src/interact.py` (`_solve_tools`):** Eliminates the 3× repeated `CALC: 420 * 6 * 60` turn spotted in live smoke testing.
-4. **Demote Same-Size 3B Skeptic Critic to Warn-Only on Coding Tasks:** Avoids false-positive rejections like `m3_d2_cod` inventing invalid test assertions.
+### P0 — Audited Fixes (Zero Extra RAM / Zero Retraining)
+1. **Deterministic Unit & Decimal Gate (`src/symbolic_tools.py` → `check_unit_and_decimal_hints`):** Addresses `mc_10_cross_doc_calc` (`420/min × 6 hr`, missing `×60`) and `v2_08_ac` post-patch (`1.5 kW → 1500`; blind `v2_08_ac` originally passed `Rs 2,160`).
+2. **`[EXACT_ID_ABSENT]` Gate in `src/virtual_context.py` (SQLite FTS5):** Stops auto-pinning `SEARCH ... loaded P...` as `FACT` and flags explicit missing hyphenated IDs across the full archive (fixes `mc_09_absence_proof`).
+3. **Duplicate-Tool & Convergence Guards:** Added in `src/interact.py` (`_solve_tools`), `src/mark5_pipeline.py`, and `benchmarks/run_standard_eval.py` (`_solve_gsm8k_opencortex`) — fixes `interact.py`'s 3× repeat `CALC` **and** `gsm8k_407` (computed `2000` twice then overwrote with `14000` on step 3; NOT a `7×` multiplier misread). Also bumped `src/interact.py` `chat`/`tools` HTTP timeout `240s → 420s`.
+4. **Demote Same-Size 3B Skeptic Critic to Warn-Only on Coding Tasks:** `m3_conf_01` conflict rejection is already fixed in Mark-III.1 and `m3_z3_01` was a true truncation catch; only coding assert false-reject (`m3_d2_cod`) remains open.
 
 ### P1 — Evidence & Benchmark Rigor
 5. **Run Full Unmodified Public Splits on Kaggle T4/2×T4** (`kaggle/OpenCortex_Full_Bench_Kaggle_T4.ipynb`): `ARC-C 1,172`, `MMLU 14,042` (`0-shot` & `5-shot` with `grammar1` zero truncation), `GSM8K 1,319`, `HumanEval 164` → tighten 95% CIs to `±1–2%`.

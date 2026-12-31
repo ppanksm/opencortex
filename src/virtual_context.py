@@ -47,7 +47,7 @@ from .data_triage import (
 from .epistemic_loop import _code_ids
 from .llm_runtime import LlamaServer
 from .mark2_engine import safe_eval_symbolic
-from .symbolic_tools import exec_symbolic_python
+from .symbolic_tools import check_unit_and_decimal_hints, exec_symbolic_python
 from .verifier import detect_injection, strip_think_tags
 
 _FTS_TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_\-\.]*[A-Za-z0-9]|[A-Za-z0-9]+")
@@ -677,6 +677,21 @@ class PagedContextStore:
             packed.append(c)
             used += c["approx_tok"]
 
+        absent_ids: list[str] = []
+        for cid in exact_ids:
+            hit = self._conn.execute(
+                """
+                SELECT 1
+                FROM ctx_fts
+                JOIN ctx_pages p ON p.page_id = ctx_fts.rowid
+                WHERE ctx_fts MATCH ? AND p.has_injection = 0
+                LIMIT 1
+                """,
+                (_escape_fts_phrase(cid),),
+            ).fetchone()
+            if hit is None:
+                absent_ids.append(cid)
+
         return {
             "pages": packed,
             "tokens": used,
@@ -684,6 +699,7 @@ class PagedContextStore:
             "dropped_entity": dropped_entity,
             "superseded": superseded_cnt,
             "conflicts": list(dict.fromkeys(conflicts))[:4],
+            "absent_ids": absent_ids,
         }
 
     def grep(
@@ -1014,10 +1030,24 @@ class VirtualContextAgent:
         inj_blocked = init_res["dropped_inj"]
         for cf in init_res["conflicts"]:
             ledger.add(cf, kind="conflict", step=0, priority=3)
+        if init_res.get("absent_ids"):
+            ab_s = ", ".join(init_res["absent_ids"])
+            omitted_n = len(init_res["pages"])
+            warn = (
+                f"*** [EXACT_ID_ABSENT] Exact ID(s) [{ab_s}] have 0 matches across ALL "
+                f"{st['total_tokens']:,} tokens in the archive! "
+                f"({omitted_n} non-matching lookalike pages omitted to avoid confusion.) "
+                "Emit ABSTAIN: now (or GREP to double-check). ***"
+            )
+            ledger.add(f"[EXACT_ID_ABSENT] {ab_s}: 0 matches across {st['total_tokens']:,} tokens.", kind="absence", step=0, priority=3)
+            active_text = warn
 
         pages_loaded = len(init_res["pages"])
         page_faults = 1
         seen_calls: set[tuple[str, str]] = set()
+        seen_calc_vals: dict[str, Any] = {}
+        warned_unit_exprs: set[str] = set()
+        evidence_corpus = active_text
         loop_guard_hits = 0
         trace: list[dict[str, Any]] = []
         prompt_toks: list[int] = []
@@ -1050,7 +1080,7 @@ class VirtualContextAgent:
                 seed=self.seed,
                 chat_template_kwargs={"enable_thinking": False},
                 cache_prompt=True,
-                timeout_s=240.0,
+                timeout_s=360.0,
             )
             prompt_toks.append(int(res.get("prompt_tokens", 0)) or approx_tokens(_OS_SYS_PROMPT + user_msg))
             total_out_tok += int(res["completion_tokens"])
@@ -1065,10 +1095,16 @@ class VirtualContextAgent:
                 trace.append({"step": step, "action": act, "summary": pay[:100]})
                 break
 
-            if act in ("SEARCH", "GREP", "READ_NEXT", "READ_PREV", "MAP_SCAN", "PIN") and call_key in seen_calls:
+            if act in ("SEARCH", "GREP", "READ_NEXT", "READ_PREV", "MAP_SCAN", "PIN", "CALC") and call_key in seen_calls:
                 loop_guard_hits += 1
-                extra_msg = " Already pinned in PINNED_LEDGER — emit ANSWER: now if ready!" if act == "PIN" else " STOP repeating this call! Use a different syscall or emit ANSWER:/ABSTAIN: now."
-                active_text = f"[LOOP_GUARD] Already ran {act}: {pay[:80]}.{extra_msg}"
+                if act == "CALC" and pay in seen_calc_vals:
+                    extra_msg = f" Already computed {pay} = {seen_calc_vals[pay]} — emit ANSWER: now!"
+                elif act == "PIN":
+                    extra_msg = " Already pinned in PINNED_LEDGER — emit ANSWER: now if ready!"
+                else:
+                    extra_msg = " STOP repeating this call! Use a different syscall or emit ANSWER:/ABSTAIN: now."
+                banner = f"*** [LOOP_GUARD] Already ran {act}: {pay[:80]}.{extra_msg} ***"
+                active_text = banner + "\n\n" + active_text
                 trace.append({"step": step, "action": "LOOP_GUARD", "summary": f"{act}:{pay[:50]}"})
                 if loop_guard_hits >= 3 or step == self.max_steps:
                     final_action = "ABSTAIN"
@@ -1090,13 +1126,20 @@ class VirtualContextAgent:
                 page_faults += 1
                 for cf in sr["conflicts"]:
                     ledger.add(cf, kind="conflict", step=step, priority=3)
-                active_text = _format_pages(sr["pages"], sr["conflicts"])
-                if sr["pages"]:
-                    ledger.add(
-                        f"SEARCH '{pay[:40]}' loaded P{','.join(str(p['page_id']) for p in sr['pages'])}",
-                        kind="fact", step=step, priority=0,
+                if sr.get("absent_ids"):
+                    ab_s = ", ".join(sr["absent_ids"])
+                    omitted_n = len(sr["pages"])
+                    warn = (
+                        f"*** [EXACT_ID_ABSENT] Exact ID(s) [{ab_s}] have 0 matches across ALL "
+                        f"{st['total_tokens']:,} tokens! ({omitted_n} non-matching lookalike pages omitted.) "
+                        "Emit ABSTAIN: now (or GREP to double-check). ***"
                     )
-                trace.append({"step": step, "action": "SEARCH", "summary": f"{pay[:40]} -> {len(sr['pages'])}p"})
+                    ledger.add(f"[EXACT_ID_ABSENT] {ab_s}: 0 matches across {st['total_tokens']:,} tokens.", kind="absence", step=step, priority=3)
+                    active_text = warn
+                else:
+                    active_text = _format_pages(sr["pages"], sr["conflicts"])
+                evidence_corpus += "\n" + active_text
+                trace.append({"step": step, "action": "SEARCH", "summary": f"{pay[:40]} -> {len(sr['pages'])}p" + (f" absent={sr['absent_ids']}" if sr.get("absent_ids") else "")})
                 continue
 
             if act == "GREP":
@@ -1109,6 +1152,7 @@ class VirtualContextAgent:
                 else:
                     refs = ",".join(f"P{s['page_id']}" for s in gr["samples"][:4])
                     ledger.add(f"GREP '{gr['pattern']}': {gr['total_matches']} matches across {gr['matched_pages']} pages.", page_refs=refs, kind="agg", step=step, priority=2)
+                evidence_corpus += "\n" + active_text
                 trace.append({"step": step, "action": "GREP", "summary": f"{gr['pattern'][:30]} -> {gr['total_matches']}"})
                 continue
 
@@ -1123,6 +1167,7 @@ class VirtualContextAgent:
                 pages_loaded += len(adj)
                 page_faults += 1
                 active_text = _format_pages(adj)
+                evidence_corpus += "\n" + active_text
                 trace.append({"step": step, "action": act, "summary": f"P{pid} -> {len(adj)}p"})
                 continue
 
@@ -1135,15 +1180,25 @@ class VirtualContextAgent:
                 extra_s = f", exact_sum={mr['sum']}" if mr["agg"] == "sum" else (f", values={mr['unique_values'][:8]}" if mr["agg"] == "values" else "")
                 if mr["count"] > 0 or len(pat.split()) < 2:
                     ledger.add(f"MAP_SCAN '{pat}' (filter='{flt}', agg={agg}): exact_count={mr['count']}{extra_s}.", kind="agg", step=step, priority=3)
+                evidence_corpus += "\n" + active_text
                 trace.append({"step": step, "action": "MAP_SCAN", "summary": f"{pat[:25]}|{agg} -> cnt={mr['count']}{extra_s}"})
                 continue
 
             if act == "CALC":
                 val = safe_eval_symbolic(pay)
                 if val is not None:
-                    active_text = f"[CALC] {pay} = {val} -> Emit ANSWER citing this exact number and page ID(s)."
-                    ledger.add(f"CALC {pay} = {val}", kind="calc", step=step, priority=3)
-                    trace.append({"step": step, "action": "CALC", "summary": f"{pay}={val}"})
+                    seen_calc_vals[pay] = val
+                    unit_hints = check_unit_and_decimal_hints(evidence_corpus + "\n" + ledger.render(), pay, query) if pay not in warned_unit_exprs else []
+                    if unit_hints:
+                        warned_unit_exprs.add(pay)
+                        banner = f"*** [CALC_REJECTED_UNIT_CHECK] {pay} = {val}\n" + "\n".join(unit_hints) + " ***"
+                        active_text = banner + "\n\n" + active_text
+                        trace.append({"step": step, "action": "UNIT_CHECK", "summary": f"{pay}={val} -> {unit_hints[0][:60]}"})
+                    else:
+                        banner = f"*** [CALC_OK] {pay} = {val} -> Verified exact value! Emit ANSWER: now citing {val} and the page IDs below. ***"
+                        active_text = banner + "\n\n" + active_text
+                        ledger.add(f"CALC {pay} = {val}", kind="calc", step=step, priority=3)
+                        trace.append({"step": step, "action": "CALC", "summary": f"{pay}={val}"})
                 else:
                     active_text = f"[CALC_ERR] Invalid expression '{pay}'. Emit pure numeric expr or PYTHON."
                     trace.append({"step": step, "action": "CALC_ERR", "summary": pay[:40]})

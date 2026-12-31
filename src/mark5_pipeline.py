@@ -17,7 +17,7 @@ from .data_triage import Mark5DataTriage
 from .llm_runtime import LlamaServer
 from .mark2_engine import safe_eval_symbolic
 from .mark2_v2 import parse_raw_action
-from .symbolic_tools import exec_symbolic_python
+from .symbolic_tools import check_unit_and_decimal_hints, exec_symbolic_python
 from .verifier import strip_think_tags
 
 PIPELINE_SYS_PROMPT = """You are OpenCortex, a concise, honest assistant answering real-life questions using ONLY VERIFIED_CONTEXT.
@@ -85,6 +85,8 @@ class Mark5ToolPipeline:
 
         tool_evidence: list[str] = []
         trace: list[dict[str, Any]] = []
+        seen_calcs: dict[str, str] = {}
+        warned_exprs: set[str] = set()
         total_tok = 0
         llm_calls = 0
         tool_calls = 0
@@ -116,12 +118,23 @@ class Mark5ToolPipeline:
             act = parsed["action"]
 
             if act == "CALC":
+                expr = parsed["payload"].strip()
+                if expr in seen_calcs:
+                    final_ans = seen_calcs[expr]
+                    trace.append({"step": step, "action": "LOOP_GUARD", "detail": f"dup CALC -> {final_ans}"})
+                    break
                 tool_calls += 1
-                expr = parsed["payload"]
                 val = safe_eval_symbolic(expr)
                 if val is not None:
-                    tool_evidence.append(f"[CALC] {expr} = {val} -> Verified exact value! Emit ANSWER: next.")
-                    trace.append({"step": step, "action": "CALC", "detail": f"{expr}={val}"})
+                    seen_calcs[expr] = str(val)
+                    uh = check_unit_and_decimal_hints(tr["context_block"], expr, query) if expr not in warned_exprs else []
+                    if uh:
+                        warned_exprs.add(expr)
+                        tool_evidence.append(f"[CALC] {expr} = {val}\n" + "\n".join(uh))
+                        trace.append({"step": step, "action": "UNIT_CHECK", "detail": f"{expr}={val}"})
+                    else:
+                        tool_evidence.append(f"[CALC] {expr} = {val} -> Verified exact value! Emit ANSWER: next.")
+                        trace.append({"step": step, "action": "CALC", "detail": f"{expr}={val}"})
                 else:
                     tool_evidence.append(f"[CALC_ERR] Could not evaluate: {expr}")
                     trace.append({"step": step, "action": "CALC_ERR", "detail": expr[:80]})

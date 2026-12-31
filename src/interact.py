@@ -33,7 +33,7 @@ from src.llm_runtime import LlamaServer
 from src.mark2_engine import safe_eval_symbolic
 from src.mark2_v2 import parse_raw_action
 from src.metrics import read_proc_memory_mb
-from src.symbolic_tools import exec_symbolic_python
+from src.symbolic_tools import check_unit_and_decimal_hints, exec_symbolic_python
 from src.verifier import strip_think_tags
 from src.virtual_context import PagedContextStore, VirtualContextAgent, _parse_map_scan_args
 
@@ -81,7 +81,7 @@ def _detect_gpu() -> bool:
         return False
 
 
-def _load_self_card(max_chars: int = 2400) -> str:
+def _load_self_card(max_chars: int = 3500) -> str:
     fp = ROOT / "OPENCORTEX_SELF.md"
     if not fp.exists():
         return "You are OpenCortex, a concise, honest AI assistant."
@@ -166,8 +166,11 @@ def _solve_tools(srv: LlamaServer, query: str, max_steps: int = 4, max_tokens: i
         "3) ANSWER: <clear concise final answer>\n"
         "Check units carefully before computing (e.g. hours->minutes *60, kW->W *1000)."
     )
+    import re
     ev: list[str] = []
     trace: list[dict[str, Any]] = []
+    seen_tools: dict[tuple[str, str], str] = {}
+    warned_exprs: set[str] = set()
     t0 = time.perf_counter()
     tot_tok = 0
     ans = ""
@@ -179,21 +182,48 @@ def _solve_tools(srv: LlamaServer, query: str, max_steps: int = 4, max_tokens: i
             [{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
             max_tokens=max_tokens, temperature=0.0, seed=42,
             chat_template_kwargs={"enable_thinking": enable_thinking},
-            cache_prompt=True, timeout_s=240.0,
+            cache_prompt=True, timeout_s=420.0,
         )
         tot_tok += int(res["completion_tokens"])
         raw = strip_think_tags(res["content"] or "").strip()
         parsed = parse_raw_action(raw)
         act = parsed["action"]
         if act == "CALC":
-            val = safe_eval_symbolic(parsed["payload"])
-            msg = f"[CALC] {parsed['payload']} = {val} -> Done! Emit ANSWER:." if val is not None else f"[CALC_ERR] Could not evaluate: {parsed['payload']}"
-            ev.append(msg)
-            trace.append({"step": step, "action": "CALC", "summary": f"{parsed['payload']} -> {val}"})
+            expr = parsed["payload"].strip()
+            key = ("CALC", re.sub(r"\s+", " ", expr))
+            if key in seen_tools:
+                ans = seen_tools[key]
+                trace.append({"step": step, "action": "LOOP_GUARD", "summary": f"stopped duplicate CALC -> {ans}"})
+                break
+            val = safe_eval_symbolic(expr)
+            if val is not None:
+                val_s = str(val)
+                seen_tools[key] = val_s
+                uh = check_unit_and_decimal_hints("\n".join(ev), expr, query) if expr not in warned_exprs else []
+                if uh:
+                    warned_exprs.add(expr)
+                    ev.append(f"[CALC] {expr} = {val}\n" + "\n".join(uh))
+                    trace.append({"step": step, "action": "UNIT_CHECK", "summary": f"{expr} -> {val} ({uh[0][:50]})"})
+                else:
+                    ev.append(f"[CALC] {expr} = {val} -> Done! Emit ANSWER: {val}")
+                    trace.append({"step": step, "action": "CALC", "summary": f"{expr} -> {val}"})
+                    ans = val_s
+            else:
+                ev.append(f"[CALC_ERR] Could not evaluate: {expr}")
+                trace.append({"step": step, "action": "CALC_ERR", "summary": expr[:80]})
             continue
         if act == "PYTHON":
-            ok, out = exec_symbolic_python(parsed["payload"], timeout_s=6.0)
+            code = parsed["payload"].strip()
+            key = ("PYTHON", re.sub(r"\s+", " ", code))
+            if key in seen_tools:
+                ans = seen_tools[key]
+                trace.append({"step": step, "action": "LOOP_GUARD", "summary": f"stopped duplicate PYTHON -> {ans[:60]}"})
+                break
+            ok, out = exec_symbolic_python(code, timeout_s=6.0)
             tag = "PYTHON_OK" if ok else "PYTHON_ERR"
+            if ok and out.strip():
+                seen_tools[key] = out.strip()
+                ans = out.strip()
             ev.append(f"[{tag}] {out}" + (" -> Done! Emit ANSWER:." if ok else " -> Fix and retry."))
             trace.append({"step": step, "action": tag, "summary": out[:100]})
             continue
@@ -298,7 +328,7 @@ def main() -> None:
                 res = srv.chat(
                     msgs, max_tokens=state["max_tokens"], temperature=0.2 if state["think"] else 0.0,
                     seed=42, chat_template_kwargs={"enable_thinking": state["think"]},
-                    cache_prompt=True, timeout_s=240.0,
+                    cache_prompt=True, timeout_s=420.0,
                 )
                 ans = strip_think_tags(res["content"] or "").strip()
                 state["history"].append({"role": "user", "content": q})

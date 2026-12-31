@@ -1,0 +1,54 @@
+{
+  "mc_09_absence_proof": {
+    "passed": true,
+    "detail": "abstained_ok",
+    "action": "ABSTAIN",
+    "steps": 1,
+    "max_pt": 1359,
+    "lat": 59.953,
+    "answer": "Exact ID [KX-994-OMEGA] has 0 matches across all 1,199,171 tokens in the archive, confirming it does not exist and therefore no firmware_rev value can be retrieved.",
+    "trace": [
+      {
+        "step": 1,
+        "action": "ABSTAIN",
+        "summary": "Exact ID [KX-994-OMEGA] has 0 matches across all 1,199,171 tokens in the archive, confirming it does"
+      }
+    ]
+  },
+  "mc_10_cross_doc_calc": {
+    "passed": true,
+    "detail": "ok",
+    "action": "ANSWER",
+    "steps": 5,
+    "max_pt": 2334,
+    "lat": 387.238,
+    "answer": "Hydra-Pipeline can process **151,200 items** in one approved run_window_hours window — 420 items/min × 6 hours × 60 minutes/hour = 151,200, verified via [P917] (sustained_items_per_min = 420) and [P5205] (run_window_hours = 6).",
+    "trace": [
+      {
+        "step": 1,
+        "action": "SEARCH",
+        "summary": "Hydra-Pipeline run_window_hours sustaine -> 2p"
+      },
+      {
+        "step": 2,
+        "action": "UNIT_CHECK",
+        "summary": "420 * 6=2520 -> [UNIT_CHECK] Rate is per-minute while duration is in hours, "
+      },
+      {
+        "step": 3,
+        "action": "CALC",
+        "summary": "420 * 6 * 60=151200"
+      },
+      {
+        "step": 4,
+        "action": "LOOP_GUARD",
+        "summary": "CALC:420 * 6 * 60"
+      },
+      {
+        "step": 5,
+        "action": "ANSWER",
+        "summary": "Hydra-Pipeline can process **151,200 items** in one approved run_window_hours window — 420 items/min"
+      }
+    ]
+  }
+}

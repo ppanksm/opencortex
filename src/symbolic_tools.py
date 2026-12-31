@@ -138,3 +138,73 @@ def graph_walk(memory: TriMemory, start_entity: str, target_predicate: str = "",
         "conflicts": conflicts,
         "terminal_value": term,
     }
+
+
+def check_unit_and_decimal_hints(context_text: str, expr: str, query: str = "") -> list[str]:
+    """Deterministic unit/decimal sanity checks before accepting a CALC result.
+
+    Catches two recurring 3B failure modes generically without hardcoding tasks:
+    1. Scaling/decimal slip: e.g. context states '1.5 kW' (no '1500' anywhere), expr uses '1500'.
+    2. Rate-vs-duration time-unit mismatch: e.g. 'per_min'/'/min' with 'hours'/'_hours'
+       without multiplying by 60 (or sec<->min *60, sec<->hr *3600, hr<->day *24).
+    """
+    src = f"{context_text}\n{query}"
+    src_low = src.lower()
+    expr_s = expr or ""
+    hints: list[str] = []
+
+    # 1) Check decimal * 1000 / decimal * 100 slip next to kilo/mega-like units (kW, kg, km, kWh, MB, etc.)
+    ctx_nums = {float(m.replace(",", "")) for m in re.findall(r"\b\d[\d,]*(?:\.\d+)?\b", src)}
+    expr_nums = [m for m in re.findall(r"(?<![A-Za-z0-9_\.])(\d+(?:\.\d+)?)(?![A-Za-z0-9_\.])", expr_s)]
+    kilo_decimals = re.findall(r"\b(\d+\.\d+)\s*(?:kW|kWh|kg|km|kHz|kB|MB|GB|L|m)\b", src, re.I)
+    seen_warn: set[str] = set()
+    for ds in kilo_decimals:
+        try:
+            dval = float(ds)
+        except ValueError:
+            continue
+        scaled_1000 = round(dval * 1000.0, 6)
+        if scaled_1000 in ctx_nums:
+            continue
+        for es in expr_nums:
+            try:
+                eval_n = float(es)
+            except ValueError:
+                continue
+            if abs(eval_n - scaled_1000) < 1e-6 and ds not in seen_warn:
+                seen_warn.add(ds)
+                hints.append(
+                    f"[UNIT_CHECK] Context states '{ds}' (NOT '{es}'). Verify you did not accidentally multiply '{ds}' by 1000; retry CALC using '{ds}' if matching the original unit (e.g. kWh/kW)."
+                )
+
+    # 2) Rate vs duration time-unit mismatch (handles both prose and snake_case identifiers)
+    has_per_min = bool(re.search(r"(?:/\s*min\b|(?:^|[\s_\-])per[_\s]+min(?:ute)?(?:$|[\s_\-\b])|_per_min\b)", src_low))
+    has_per_sec = bool(re.search(r"(?:/\s*sec\b|(?:^|[\s_\-])per[_\s]+sec(?:ond)?(?:$|[\s_\-\b])|_per_sec\b|/s\b)", src_low))
+    has_per_hr = bool(re.search(r"(?:/\s*h(?:r|our)?\b|(?:^|[\s_\-])per[_\s]+h(?:r|our)(?:$|[\s_\-\b])|_per_h(?:r|our)\b)", src_low))
+    has_hours = bool(re.search(r"(?:(?:^|[\s_\-])hours?\b|(?:^|[\s_\-])hrs?\b|\bghante\b)", src_low))
+    has_mins = bool(re.search(r"(?:(?:^|[\s_\-])minutes?\b|(?:^|[\s_\-])mins?\b)", src_low))
+    has_days = bool(re.search(r"(?:(?:^|[\s_\-])days?\b|\bdin\b)", src_low))
+
+    has_60 = bool(re.search(r"(?<!\d)60(?!\d)", expr_s))
+    has_3600 = bool(re.search(r"(?<!\d)3600(?!\d)", expr_s))
+    has_24 = bool(re.search(r"(?<!\d)24(?!\d)", expr_s))
+    has_mul = "*" in expr_s
+
+    if has_mul and has_per_min and has_hours and (not has_60) and (not has_3600):
+        hints.append(
+            "[UNIT_CHECK] Rate is per-minute while duration is in hours, but '* 60' is missing! Convert hours to minutes (* 60) and re-run CALC."
+        )
+    elif has_mul and has_per_sec and has_mins and (not has_60) and (not has_3600):
+        hints.append(
+            "[UNIT_CHECK] Rate is per-second while duration is in minutes, but '* 60' is missing! Convert minutes to seconds (* 60) and re-run CALC."
+        )
+    elif has_mul and has_per_sec and has_hours and (not has_3600) and (not has_60):
+        hints.append(
+            "[UNIT_CHECK] Rate is per-second while duration is in hours, but '* 3600' is missing! Convert hours to seconds (* 3600) and re-run CALC."
+        )
+    elif has_mul and has_per_hr and has_days and (not has_24):
+        hints.append(
+            "[UNIT_CHECK] Rate is per-hour while duration is in days, but '* 24' is missing! Convert days to hours (* 24) and re-run CALC."
+        )
+    return hints
+
