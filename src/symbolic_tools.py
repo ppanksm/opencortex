@@ -61,7 +61,7 @@ def exec_symbolic_python(code: str, timeout_s: float = 6.0) -> tuple[bool, str]:
             err = (proc.stderr or "").strip()
             if proc.returncode == 0:
                 return True, (out[:800] if out else "(ok, no stdout)")
-            return False, (err or out or f"exit_{proc.returncode}")[:700]
+            return False, (err[-700:] if err else (out[-700:] if out else f"exit_{proc.returncode}"))
         except subprocess.TimeoutExpired:
             return False, f"timeout_after_{timeout_s}s"
         except Exception as exc:

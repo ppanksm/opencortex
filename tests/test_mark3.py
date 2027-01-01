@@ -127,3 +127,70 @@ def test_mark3_1_coding_skeptic_unclosed_fence_and_dup_seek():
         assert any(t["action"] == "LOOP_GUARD" for t in out["trace"])
         mem.close()
 
+
+def test_mark3_extract_code_and_fallback_verified_code():
+    from benchmarks.run_mark3 import _extract_code, _grade
+    from src.mark3_engine import Mark3Engine
+
+    # Prose abstention with apostrophe must NOT be executed as Python source
+    abst = "I don't know — could not verify required information."
+    assert _extract_code(abst) == ""
+    g = _grade({"id": "c1", "category": "coding_skeptic", "tests": "assert f(1) == 1"}, {"action": "ASK_USER", "answer": abst})
+    assert g["passed"] is False and g["detail"] == "abstained_no_code"
+
+    # Unfenced real Python def still extracts
+    raw_def = "def add_one(x):\n    return x + 1\n"
+    assert _extract_code(raw_def) == raw_def.strip()
+    g2 = _grade({"id": "c2", "category": "coding_skeptic", "tests": "assert add_one(2) == 3"}, {"action": "ANSWER", "answer": raw_def})
+    assert g2["passed"] is True
+
+    # Long traceback (>700 chars) preserves tail exception line
+    ok_t, out_t = exec_symbolic_python(
+        "def boom(n):\n"
+        "    if n <= 0:\n"
+        "        raise ValueError('FINAL_TAIL_MARKER')\n"
+        "    return boom(n - 1)\n"
+        "boom(25)\n"
+    )
+    assert not ok_t and "FINAL_TAIL_MARKER" in out_t, (ok_t, out_t)
+
+    class _SeqServer:
+        def __init__(self, replies):
+            self.replies = list(replies)
+            self.calls = 0
+
+        def chat(self, *args, **kwargs):
+            txt = self.replies[min(self.calls, len(self.replies) - 1)]
+            self.calls += 1
+            return {"content": txt, "completion_tokens": 12, "latency_s": 0.01, "finish_reason": "stop"}
+
+    # Step 1 passes asserts, steps 2-3 fail or repeat failing code -> fallback returns Step 1 verified code
+    good_py = "PYTHON:\n```python\ndef add_one(x):\n    return x + 1\nassert add_one(2) == 3\n```"
+    bad_py = "PYTHON:\n```python\ndef add_one(x):\n    return x - 1\nassert add_one(2) == 3\n```"
+    srv = _SeqServer([good_py, bad_py, bad_py])
+    eng = Mark3Engine(srv, None, max_steps=3, use_skills=False, use_skeptic_critic=False)  # type: ignore[arg-type]
+    out = eng.solve("Write add_one(x)")
+    assert out["action"] == "ANSWER"
+    assert "return x + 1" in out["answer"]
+    assert any(t["action"] == "FALLBACK_VERIFIED_CODE" for t in out["trace"])
+    assert any(t["action"] == "LOOP_GUARD" for t in out["trace"])
+    assert any("AssertionError" in t["summary"] for t in out["trace"])
+
+    # Z3 ImportError emits generic preloaded-symbol hint
+    bad_z3 = "PYTHON:\n```python\nfrom z3 import NotARealZ3Thing\nprint(1)\n```"
+    seen_msgs = []
+
+    class _CaptureServer:
+        def __init__(self):
+            self.calls = 0
+
+        def chat(self, messages, *args, **kwargs):
+            seen_msgs.append(messages[-1]["content"])
+            self.calls += 1
+            return {"content": bad_z3 if self.calls == 1 else "ASK_USER: stuck", "completion_tokens": 5, "latency_s": 0.01, "finish_reason": "stop"}
+
+    eng_z3 = Mark3Engine(_CaptureServer(), None, max_steps=2, use_skills=False, use_skeptic_critic=False)  # type: ignore[arg-type]
+    out_z3 = eng_z3.solve("Solve Z3 puzzle")
+    assert out_z3["action"] == "ASK_USER"
+    assert "Use preloaded Z3 symbols" in seen_msgs[1]
+    assert "cannot import name" in out_z3["trace"][0]["summary"].lower() or "importerror" in out_z3["trace"][0]["summary"].lower()

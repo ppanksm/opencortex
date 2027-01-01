@@ -186,7 +186,7 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
         "You solve grade-school math problems using exact tools.\n"
         "Emit EXACTLY ONE plain-text action per turn (no JSON):\n"
         "1) CALC: <pure numeric expression, e.g. (16 - 3 - 4) * 2>\n"
-        "2) PYTHON:\n```python\n<Python snippet printing ONLY the single exact final numeric answer>\n```\n"
+        "2) PYTHON:\n```python\n<Python snippet printing labeled intermediate steps, ending with print('FINAL:', ans)>\n```\n"
         "3) ANSWER: #### <exact final numeric answer only>"
     )
     ev: list[str] = []
@@ -198,7 +198,12 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
     tools = 0
     last_ans = ""
     for step in range(1, max_steps + 1):
-        hint = "Emit ANSWER: #### <number> now." if step == max_steps else "Emit PYTHON, CALC:, or ANSWER: #### <number>."
+        if step == max_steps:
+            hint = "Emit ANSWER: #### <exact final numeric answer> now (verify against the question and latest tool step)."
+        elif ev:
+            hint = "If a tool step fully answers the question, emit ANSWER: #### <number>; otherwise run the next CALC or PYTHON step."
+        else:
+            hint = "Emit PYTHON, CALC:, or ANSWER: #### <number>."
         ev_blk = "\n".join(ev) if ev else "(none yet)"
         user_p = f"PROBLEM:\n{question}\n\nTOOL_RESULTS:\n{ev_blk}\n\nSTEP {step}/{max_steps}: {hint}"
         res = srv.chat(
@@ -222,14 +227,14 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
             if val is not None:
                 val_s = str(val)
                 seen_tools[key] = val_s
-                ev.append(f"[CALC] {parsed['payload']} = {val} -> Done! Emit ANSWER: #### {val}")
+                ev.append(f"[Step {step} CALC] {parsed['payload']} = {val}")
                 trace.append({"step": step, "act": "CALC", "out": val_s})
                 last_ans = f"#### {val}"
                 if val_s in ok_nums:
                     break
                 ok_nums.append(val_s)
             else:
-                ev.append(f"[CALC_ERR] Could not evaluate: {parsed['payload']}")
+                ev.append(f"[Step {step} CALC_ERR] Could not evaluate: {parsed['payload']}")
                 trace.append({"step": step, "act": "CALC_ERR", "out": parsed["payload"][:60]})
             continue
         if parsed["action"] == "PYTHON":
@@ -243,11 +248,8 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
             ok, out = exec_symbolic_python(parsed["payload"], timeout_s=5.0)
             tag = "PYTHON_OK" if ok else "PYTHON_ERR"
             out_num = _last_num_str(out) if ok else ""
-            ev.append(
-                f"[{tag}] {out}"
-                + (f" -> Extracted final value: {out_num}. Emit ANSWER: #### {out_num}." if (ok and out_num) else "")
-            )
-            trace.append({"step": step, "act": tag, "out": out[:80]})
+            ev.append(f"[Step {step} {tag}] {out}")
+            trace.append({"step": step, "act": tag, "out": out[:120]})
             if ok and out_num:
                 seen_tools[key] = out_num
                 last_ans = f"#### {out_num}"

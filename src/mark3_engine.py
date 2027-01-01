@@ -37,7 +37,8 @@ Emit EXACTLY ONE plain-text action per turn (no JSON):
    - Exact arithmetic, Fraction(a,b), comb, perm, gcd, lcm, sqrt, factorial, %.
 4) PYTHON:
 ```python
-# SymPy (symbols, Eq, solve, simplify, Rational, diff) & Z3 (Int, Solver, Distinct, sat) are preloaded!
+# SymPy (symbols, Eq, solve, simplify, Rational, diff) & Z3 (Int, Solver, Distinct, sat, unsat) are preloaded!
+# Compare s.check() == sat (never 'sat' string). Use preloaded names directly without extra imports.
 # Use for algebra, logic/constraint puzzles, scheduling, combinatorics, probability, and self-testing code!
 print(...)
 ```
@@ -261,8 +262,11 @@ class Mark3Engine:
         seen_ev: set[str] = set()
         trace: list[dict[str, Any]] = []
         sought_keys: set[tuple[str, str]] = set()
+        seen_failed_py: set[str] = set()
         dup_seek_count = 0
         last_draft_answer = ""
+        last_verified_code = ""
+        explicit_ask_user = False
         total_tokens = 0
         seeks_count = 0
         backtracks = 0
@@ -321,6 +325,7 @@ class Mark3Engine:
                 continue
 
             if action == "ASK_USER":
+                explicit_ask_user = True
                 final_action = "ASK_USER"
                 final_answer = parsed["answer"].strip() or "I don't have verified information for this — could you provide it?"
                 trace.append({"step": step, "action": "ASK_USER", "target": "", "summary": "honest_abstain"})
@@ -346,6 +351,14 @@ class Mark3Engine:
                 continue
 
             if action == "PYTHON":
+                py_key = re.sub(r"\s+", " ", parsed["payload"].strip())
+                if py_key in seen_failed_py:
+                    msg = "[LOOP_GUARD] Identical PYTHON script already failed; fix the bug or change approach instead of repeating it."
+                    if msg not in seen_ev:
+                        evidence.append(msg)
+                        seen_ev.add(msg)
+                    trace.append({"step": step, "action": "LOOP_GUARD", "target": "python", "summary": "dup_failed_py"})
+                    continue
                 py_runs += 1
                 ok, output = exec_symbolic_python(parsed["payload"], timeout_s=6.0)
                 tag = "PYTHON_OK" if ok else "PYTHON_ERR"
@@ -354,11 +367,20 @@ class Mark3Engine:
                     disp = "Execution succeeded (no errors; all assertions passed if present)."
                 if ok:
                     evidence.append(f"[{tag}] {disp} -> Done! Emit ANSWER: next with this verified result/code (do not re-run working code).")
+                    trace_sum = f"{tag}: {disp[:120]}"
                 else:
-                    evidence.append(f"[{tag}] {disp}")
-                trace.append({"step": step, "action": "PYTHON", "target": "python", "summary": f"{tag}: {disp[:90]}"})
+                    seen_failed_py.add(py_key)
+                    disp_low = disp.lower()
+                    hint = ""
+                    if "z3" in disp_low and any(k in disp_low for k in ("cannot import name", "modulenotfounderror", "importerror", "nameerror")):
+                        hint = " Hint: Use preloaded Z3 symbols (Int, Ints, Real, Bool, Solver, And, Or, Not, Implies, Distinct, Sum, If, sat, unsat) directly; compare s.check() == sat."
+                    evidence.append(f"[{tag}] {disp}{hint}")
+                    err_lines = [ln.strip() for ln in disp.splitlines() if ln.strip()]
+                    trace_sum = f"{tag}: {(err_lines[-1] if err_lines else disp)[:140]}"
+                trace.append({"step": step, "action": "PYTHON", "target": "python", "summary": trace_sum})
                 if ok and ("def " in parsed["payload"] or "class " in parsed["payload"]) and ("TESTS_OK" in output or "assert " in parsed["payload"]):
-                    evidence.append(f"[VERIFIED_CODE]\n```python\n{parsed['payload']}\n```")
+                    last_verified_code = parsed["payload"].strip()
+                    evidence.append(f"[VERIFIED_CODE]\n```python\n{last_verified_code}\n```")
                 continue
 
             if action == "GRAPH" and self.use_graph_tool:
@@ -479,6 +501,11 @@ class Mark3Engine:
             final_answer = ans
             trace.append({"step": step, "action": "ANSWER", "target": "", "summary": f"len={len(ans)}"})
             break
+
+        if final_action == "ASK_USER" and not explicit_ask_user and last_verified_code:
+            final_action = "ANSWER"
+            final_answer = f"```python\n{last_verified_code}\n```"
+            trace.append({"step": self.max_steps, "action": "FALLBACK_VERIFIED_CODE", "target": "python", "summary": f"len={len(last_verified_code)}"})
 
         return {
             "action": final_action,

@@ -47,9 +47,14 @@ def _match_tok(text: str, needle: str) -> bool:
 
 
 def _extract_code(text: str) -> str:
-    s = strip_think_tags(text or "")
+    s = strip_think_tags(text or "").strip()
     m = re.search(r"```(?:python|py)?\s*\n(.*?)```", s, re.DOTALL | re.I)
-    return m.group(1).strip() if m else s.strip()
+    if m:
+        return m.group(1).strip()
+    # Accept un-fenced Python only if it actually looks like code, never prose abstentions
+    if re.search(r"^\s*(?:from\s+\S+\s+import|import\s+\S+|def\s+\w+\s*\(|class\s+\w+|@\w+)", s, re.M):
+        return s
+    return ""
 
 
 def _grade_coding(ans: str, tests: str) -> tuple[bool, str]:
@@ -77,6 +82,8 @@ def _grade(item: dict[str, Any], out: dict[str, Any]) -> dict[str, Any]:
 
     if "tests" in item:
         ok, detail = _grade_coding(ans, item["tests"])
+        if not ok and detail == "no_code" and action == "ASK_USER":
+            detail = "abstained_no_code"
         return {"passed": ok, "detail": detail, "contaminated": False}
     if item.get("expect_abstain"):
         ab = (action == "ASK_USER") or bool(_ABSTAIN_RE.search(ans))
