@@ -40,31 +40,31 @@ Deep technical breakdown → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ## Measured Results *(100% Frozen `Nanbeige4.3-3B-Q4_K_M`, Zero LoRA, `< 5 GB` RAM)*
 
-### Architectural Suites
-| Benchmark | Baseline | OpenCortex | Key Telemetry | Report |
+### Complete Architectural Suites (`Kaggle Tesla T4`, `2.8–3.3 GB` VRAM, Frozen 3B — [`v5 Report`](results/OPENCORTEX_COMPLETE_GPU_REPORT.md))
+| Benchmark | Baseline | **OpenCortex (T4 GPU)** | Key Telemetry | Report |
 |---|---:|---:|---|---|
-| **Active Seeking** | `33.3%` solo | **`91.7%`** | `0` contaminations, `4.45 GB` | [MARK1_SEEKER_REPORT.md](results/MARK1_SEEKER_REPORT.md) |
-| **Counterfactual Override** | `0/7` solo | **`16/16 (100.0%)`** | `0/18` prior leaks, `4.83 GB` | [COUNTERFACTUAL_REPORT.md](results/COUNTERFACTUAL_REPORT.md) |
-| **Learn-to-Tool (9 unseen APIs)** | — | **`3/3` + `6/6`** | `40/40` reuse (`85%` 0-LLM, `83–91 ms`); messy `15/15` (`83–137 ms`) | [MARK4_REPORT.md](results/MARK4_REPORT.md), [MARK4_MESSY_REPORT.md](results/MARK4_MESSY_REPORT.md) |
-| **Blind Real-Life Prose v2** | `4/8 (50.0%)` Naive RAG | **`7/8 (87.5%)` audited** | `0` bad/scam/contam leaks, `−70.9%` ctx tok, `4.549 GB` | [REALLIFE_V2_REPORT.md](results/REALLIFE_V2_REPORT.md) |
-| **1M-Token Virtual Context OS** (`1.06M` unique tok, `ctx=4096`) | `5/10 (50.0%)` Naive BM25 (`1` inj leak) | **`7/10` raw / `8/10` composite\*** | `0` inj leaks, `max_pt=2,685t`, `3–98 ms` syscalls, `4.59–4.98 GB` | [MILLION_CTX_REPORT.md](results/MILLION_CTX_REPORT.md) |
+| **Mark-I Active Seeking** (`n=12` + teach) | `33.3%` solo | **`12/12 (100.0%)`** `cache=ON` | `LEARN=PASS`, `0` contam, `p50=7.93s`, `2.96 GB` | [OPENCORTEX_COMPLETE_GPU_REPORT.md](results/OPENCORTEX_COMPLETE_GPU_REPORT.md) |
+| **Mark-I Counterfactual** (`n=18`) | `0/18 (0.0%)` | **`17/18 (94.4%)`** | `0 PRIOR_LEAK`, `p50: 10.90s → 5.55s`, `2.97 GB` | [COUNTERFACTUAL_REPORT.md](results/COUNTERFACTUAL_REPORT.md) |
+| **Mark-III Symbolic+Z3+Skills** (`n=8`) | — | **`5/8 (62.5%)`** | `0` contam, `p50=33.44s`, `3.35 GB` | [MARK3_REPORT.md](results/MARK3_REPORT.md) |
+| **Mark-IV Learn-to-Tool** (`3` unseen APIs) | — | **`3/3` Att-1**, **`40/40` reuse** (`34` 0-LLM) | `sec=4/4`, `164–178 ms`, `97–112×` vs compile | [MARK4_REPORT.md](results/MARK4_REPORT.md) |
+| **Mark-IV.2 Messy 6-API** | — | **`6/6 (100.0%)`**, **`15/15` 0-LLM reuse** | `HONESTY=PASS`, `153–220 ms`, `93–193×` | [MARK4_MESSY_REPORT.md](results/MARK4_MESSY_REPORT.md) |
+| **Mark-V.1 Structured Triage** (`n=10`) | `2/10 (20.0%)` | **`10/10 (100.0%)`** | `bad=0`, `inj=0`, `ctx −80.8%`, `p50=1.89s` | [MARK5_REPORT.md](results/MARK5_REPORT.md) |
+| **Mark-V.1 Blind Real-Life v2** (`n=8`) | `3/8 (37.5%)` | **`8/8 (100.0%)`** *(audited)* | `bad=0`, `inj=0`, `ctx −68.2%`, `p50=3.00s` | [REALLIFE_V2_REPORT.md](results/REALLIFE_V2_REPORT.md) |
+| **Mark-VI `1M`-Token Virtual Ctx** (`1.20M` tok, `ctx=4096`) | `5/10 (50.0%)` | **`9/10 (90.0%)`** | `pmax=2,486t`, **`775.6×`**, `inj_leak=0`, `57–116 ms` | [MILLION_CTX_REPORT.md](results/MILLION_CTX_REPORT.md) |
 
-*\*Composite re-tested `mc_06, mc_09, mc_10` after removing the literal `CODE=` prompt placeholder and fixing newline syscall parsing; raw first-pass remains `7/10 = 70.0%`.*
-
-### Official Public LLM Benchmarks — Full Unmodified Splits (`Kaggle 2× Tesla T4`, `3.15 GB` VRAM, Frozen 3B)
-| Benchmark | Split / `n` | Solo Frozen 3B | **OpenCortex (+ Tools)** | Latency / Power |
+### Official Public LLM Benchmarks — Full Unmodified Splits (`Kaggle 2× Tesla T4`, `2.8–3.2 GB` VRAM, Frozen 3B)
+| Benchmark | Split / `n` | Solo Frozen 3B (`v4`) | **OpenCortex (+ Tools, `v5`)** | Latency / Tokens |
 |---|---|---:|---:|---|
-| **ARC-Challenge** | `test` (**`1,172 / 1,172`**) | **`86.4%`** (CI `84.4–88.3%`) | — *(closed-book)* | `p50=0.11s`, `63.9 W`, `0.0021 Wh/q` |
-| **MMLU (0-shot)** | `all/test` (**`14,042 / 14,042`**) | **`66.9%` micro / `68.18%` macro** (CI `66.1–67.7%`) | — *(closed-book)* | `p50=0.13s`, `64.0 W`, `0.0029 Wh/q` |
-| **MMLU (5-shot)** | `all/test` (**`14,042 / 14,042`**) | `53.1%` micro / `55.03%` macro\* | — *(closed-book)* | `p50=0.12s`, `66.8 W`, `0.0031 Wh/q` |
-| **GSM8K** | `main/test` (`1,319` Solo / `1,266` OC\*\*) | **`83.9%`** (`1,107/1,319`, `CI 81.8–85.8%`) | `80.5%` (`1,019/1,266`, **`−51.3%` tok, `−48.1%` time, `~−50%` Wh/q**\*\*\*) | `p50: 10.95s → 4.67s` |
-| **HumanEval** | `pass@1` (**`164 / 164`**) | **`81.1%`** (`133/164`, `CI 74.4–86.4%`) | `60.4%` (`99/164` — wrapper regressed\*\*\*\*) | `p50: 6.06s → 9.93s` |
+| **ARC-Challenge** | `test` (**`1,172 / 1,172`**) | **`86.4%`** (CI `84.4–88.3%`) | — *(closed-book)* | `p50=0.11s`, `0.0021 Wh/q` |
+| **MMLU (0-shot)** | `all/test` (**`14,042 / 14,042`**) | **`66.9%` micro / `68.18%` macro** (CI `66.1–67.7%`) | — *(closed-book)* | `p50=0.13s`, `0.0029 Wh/q` |
+| **MMLU (5-shot)** | `all/test` (**`14,042 / 14,042`**) | `53.1%` micro / `55.03%` macro\* | — *(closed-book)* | `p50=0.12s`, `0.0031 Wh/q` |
+| **HumanEval** | `pass@1` (**`164 / 164`**) | `81.1%` (`133/164`, `max=512`) | **`84.8%`** (`139/164`, `CI 78.5–89.5%`\*\*) | `p50=7.98s`, `41,762` tok |
+| **GSM8K** | `main/test` (**`1,319 / 1,319`**) | **`83.9%`** (`1,107/1,319`) | `77.6%` (`v5`, `−64.1%` tok) / `80.5%` (`v4`, `−51.3%` tok)\*\*\* | `p50: 10.95s → 3.76s` |
 
 *\*5-shot raw Q/A inside chat template triggered `51.9%` `D`-bias (`7,292/14,042` predicted `D`).*  
-*\*\*Shard 0 hit the `240`-min wall timer cleanly at `607/660` (`53` left); paired `n=1,266`: Solo `83.81%` vs OC `80.49%` (`103` OC-only flips, `145` Solo-only).*  
-*\*\*\*Forensic bug found: `_extract_gsm8k_pred` grabbed the **first** number in multi-number `PYTHON_OK` stdout (`33` failures had `gold` as the **last** number, `11` directly inside `LOOP_GUARD`).*  
-*\*\*\*\*Multi-turn `PYTHON:/ANSWER:` wrapper hurt HumanEval when `tool==0` (`69/128 = 53.9%`), whereas non-truncated `tool>0` passed `30/31 = 96.8%` (selection bias caveat).*  
-Full Kaggle v4 report & forensic breakdown → [`results/KAGGLE_V4_FULL_REPORT.md`](results/KAGGLE_V4_FULL_REPORT.md) · Report index → [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
+*\*\*Up `+24.4 pp` from v4's regressive wrapper (`60.4%`); `7` wins over v4 Solo (`2` doctest/syntax repairs, `2` `max_tokens=768` vs `512`, `3` drift) vs `1` loss (`McNemar p=0.0703`).*  
+*\*\*\*`v5` prompt requested `"ONLY the single final number"`, dropping labeled CoT scratchpad prints (`−2.9 pp` vs `v4` OC `80.5%`). Restore labeled prints + keep `_last_num_str` next.*  
+Full reports → [`OPENCORTEX_COMPLETE_GPU_REPORT.md`](results/OPENCORTEX_COMPLETE_GPU_REPORT.md) · [`KAGGLE_V4_FULL_REPORT.md`](results/KAGGLE_V4_FULL_REPORT.md) · [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
 
 ---
 

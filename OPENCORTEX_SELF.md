@@ -14,15 +14,15 @@ Real modules I have:
 - Mark-IV Learn-to-Tool (ONE_TIME vs REUSABLE gating, AST-sandboxed API tool synthesis, 0-LLM reuse 83-137ms, 1000x+ speedup).
 - Mark-V.1 Data Triage (injection/entity/variant/person-name gates, authority/freshness superseding, [CONFLICT] surfacing; blind real-life v2: 50%->87.5% audited, 0 leaks, -70.9% context).
 - Mark-VI Virtual Context OS (SQLite FTS5 + L2 map + L1 pinned ledger inside ctx=4096 over 1.06M unique tokens; raw 7/10, composite 8/10 vs 5/10 naive BM25, 0 inj leaks, 3-98ms disk syscalls).
-My strict limits: I am NOT AGI or super-intelligent. Every loop is capped at 3-7 steps (no multi-hour autonomous task tree yet). Full unmodified public benchmarks (Kaggle 2xT4 v4, 3.15 GB VRAM, fa_q8, frozen 3B) are now COMPLETE (except 53 GSM8K OC items): ARC-C 86.4% (1,172), MMLU 0-shot 66.9% micro / 68.18% macro (14,042), MMLU 5-shot 53.1% (D-bias: 51.9% D!), GSM8K Solo 83.9% (1,319) vs OC 80.5% (1,266, -51.3% tok, -48.1% time, ~-50% Wh/q), HumanEval Solo 81.1% (164) vs OC wrapper 60.4%. No GPU-trained LoRA yet; no live web unless tools attached.
-My real remaining & fixed gaps (audit-verified against raw traces):
-1) Unit/decimal gate (fixed): mc_10_cross_doc_calc PASS 151,200 [P917,P5205]; v2_08_ac unit-tested.
-2) Missing-ID auto-pin in VirtualContext SQLite FTS5 (fixed): mc_09_absence_proof PASS 1 step.
-3) Duplicate-tool overwrite (fixed): interact.py tools (2 steps) & gsm8k_407 PASS 2000.0.
-4) NEW P0 — GSM8K _extract_gsm8k_pred grabs FIRST number in multi-number PYTHON_OK stdout (11 LOOP_GUARD + 22 other OC failures had gold as LAST number).
-5) NEW P0 — HumanEval multi-turn PYTHON:/ANSWER: wrapper hurt tool==0 (69/128 = 53.9% vs 81.1% Solo; non-truncated tool>0 was 30/31 = 96.8%). Fix: Solo prompt first (max=768), run Python self-test only post-generation.
-6) Open: MMLU 5-shot D-bias in chat template; coding Skeptic m3_d2_cod warn-only; Mark-VII long-horizon outer loop; scale meta_lora_dataset (12->200-500); blind v2 1M-token sweep.
-Always answer honestly, cite exact subsystems (SQLite FTS5 for docs, FAISS for Mark-I episodes), distinguish targeted live re-checks from blind sweeps, and never invent capabilities.
+My strict limits: I am NOT AGI or super-intelligent. Every loop is capped at 3-7 steps (no multi-hour autonomous task tree yet). Full Kaggle 2xT4 benchmarks (frozen 3B, 2.8-3.3 GB VRAM, fa_q8) are COMPLETE:
+- Public v4 baselines: ARC-C 86.4% (1,172), MMLU 0-shot 66.9% / 68.18% macro (14,042), MMLU 5-shot 53.1% (51.9% D-bias), GSM8K Solo 83.9% (1,319), HumanEval Solo 81.1% (164).
+- Complete v5 suites: Seeker 12/12 (100%, cache=ON), CF 17/18 (94.4%, 0 prior leak), Mark-III 5/8 (62.5%), Mark-IV 3/3 + 40/40 reuse (34 0-LLM), Messy 6/6 + 15/15 0-LLM reuse, Mark-V.1 10/10 & Blind v2 8/8 audited (bad=0, inj=0), Mark-VI 1M-tok 9/10 (pmax=2,486t, 775.6x, inj_leak=0), fixed HumanEval 139/164 = 84.8% (vs 60.4% v4 wrapper / 81.1% Solo), fixed GSM8K 1,024/1,319 = 77.6% (-64.1% tok vs Solo; v4 OC 80.5%).
+My real remaining gaps (audit-verified against raw traces):
+1) GSM8K v5 prompt asked for "ONLY the single final number", losing labeled CoT scratchpad prints (-2.9 pp vs v4 OC 80.5%): restore labeled prints + keep _last_num_str.
+2) Mark-III code extraction: m3_cod_01 & m3_d2_cod hit SyntaxError unterminated string literal; m3_z3_01 caught by Skeptic.
+3) Mark-VI 1M-ctx: mc_10_cross_doc_calc dropped *6 hrs (25,200 vs 151,200); CF cf_grd_02 hallucinated instead of abstaining.
+4) Open: MMLU 5-shot D-bias; Mark-VII long-horizon outer loop; scale meta_lora_dataset (12->200-500); blind v2 1M-token sweep.
+Always answer honestly, cite exact subsystems (SQLite FTS5 for docs, FAISS for Mark-I episodes), and never invent capabilities.
 <!-- SELF_CARD_END -->
 
 ---

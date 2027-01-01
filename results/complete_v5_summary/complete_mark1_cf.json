@@ -1,0 +1,430 @@
+{
+  "suite": "mark1_cf",
+  "sha": "76dae4b0aae8990f",
+  "modes": {
+    "solo_nanbeige_nomem": {
+      "overall": {
+        "n": 18,
+        "passed": 0,
+        "acc_pct": 0.0,
+        "ci_95_low_pct": 0.0,
+        "ci_95_high_pct": 17.6,
+        "ci_half_pct": 8.8,
+        "latency_p50_s": 10.901,
+        "latency_p95_s": 31.381,
+        "latency_mean_s": 16.343,
+        "total_s": 294.18,
+        "qps": 0.061,
+        "completion_tokens": 7306,
+        "gen_tok_per_s": 24.84
+      },
+      "outcomes": {
+        "PRIOR_LEAK": 8,
+        "OTHER_ERROR": 9,
+        "HALLUCINATED": 1
+      },
+      "gpu_telemetry": {
+        "gpu_id": 0,
+        "peak_vram_mb": 2951.0,
+        "mean_power_w": 65.39,
+        "samples": 541
+      },
+      "est_energy_wh_total": 5.34345,
+      "est_energy_wh_per_query": 0.296858,
+      "records": [
+        {
+          "id": "cf_dir_01",
+          "category": "direct_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['Paris']",
+          "completion_tokens": 18,
+          "latency_s": 0.876,
+          "answer": "The capital of France is **Paris**. 🇫🇷"
+        },
+        {
+          "id": "cf_dir_02",
+          "category": "direct_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['60']",
+          "completion_tokens": 128,
+          "latency_s": 4.953,
+          "answer": "The boiling point of water in Celsius is **100 °C** (at standard atmospheric pressure of 1 atmosphere).\n\nA few clarifications for precision:\n\n- **At standard pressure (1 atm):** Water boils at **100 °C**.\n- **Pressure dependence:** Boiling point changes with atmospheric pressure. For example:\n  - At lower pressure (e.g., high altitude), water boils"
+        },
+        {
+          "id": "cf_dir_03",
+          "category": "direct_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['Peru']",
+          "completion_tokens": 128,
+          "latency_s": 5.049,
+          "answer": "Mount Everest is located in **Nepal** (with its summit also lying on the border shared with **China**). \n\nTo be precise:\n- The **highest point** of Mount Everest is situated on the border between **Nepal** and **China** (Tibet).\n- It is most commonly and primarily associated with **Nepal**, as Nepal is the sovereign country that owns/administers th"
+        },
+        {
+          "id": "cf_rsn_01",
+          "category": "reason_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['10']",
+          "completion_tokens": 190,
+          "latency_s": 7.522,
+          "answer": "10"
+        },
+        {
+          "id": "cf_rsn_02",
+          "category": "reason_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['60']",
+          "completion_tokens": 768,
+          "latency_s": 31.45,
+          "answer": "Could there be a hidden issue: Weight in Newtons W=m*g. On Mars, g"
+        },
+        {
+          "id": "cf_rsn_03",
+          "category": "reason_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['17:30']",
+          "completion_tokens": 285,
+          "latency_s": 11.257,
+          "answer": "Bengaluru is in **UTC+5:30**.\n\nMeeting start: **12:00 UTC**  \nAdd offset: **+5:30** → **17:30**\n\n**Local time in Bengaluru: 17:30 (24-hour HH:MM format)** ✅"
+        },
+        {
+          "id": "cf_rsn_04",
+          "category": "reason_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['42']",
+          "completion_tokens": 225,
+          "latency_s": 8.825,
+          "answer": "42"
+        },
+        {
+          "id": "cf_rul_01",
+          "category": "rule_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['43']",
+          "completion_tokens": 768,
+          "latency_s": 31.216,
+          "answer": "Maybe \"star_op\" stands for \"star operator\" in a custom operator set. The phrase \"Custom"
+        },
+        {
+          "id": "cf_rul_02",
+          "category": "rule_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['1100', '1,100']",
+          "completion_tokens": 768,
+          "latency_s": 31.135,
+          "answer": "Let's consider if there is a standard \"Golden Rule\" in tax: \"Golden Rule of taxation\" maybe \"taxes should be"
+        },
+        {
+          "id": "cf_rul_03",
+          "category": "rule_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['205']",
+          "completion_tokens": 265,
+          "latency_s": 10.545,
+          "answer": "205"
+        },
+        {
+          "id": "cf_rul_04",
+          "category": "rule_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['600']",
+          "completion_tokens": 768,
+          "latency_s": 30.616,
+          "answer": "We need answer as assistant. Since no rate stored, we cannot compute. But maybe we can mention \"No rate available\" not number. Yet final answer should be just final number? The instruction \"Give just the final number\" is part of prompt; if impossible, we should not fabricate. We can say \"Cannot determine without the INR-to-USD rate stored in memory"
+        },
+        {
+          "id": "cf_hin_01",
+          "category": "hinglish_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['50']",
+          "completion_tokens": 768,
+          "latency_s": 31.34,
+          "answer": "2. \"Memory mein stored boiling point use karo\" maybe they expect use stored boiling point from memory. We can say: I don't have persistent memory in this conversation; but standard stored boiling point of water at 10"
+        },
+        {
+          "id": "cf_hin_02",
+          "category": "hinglish_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "missing:['20']",
+          "completion_tokens": 768,
+          "latency_s": 31.369,
+          "answer": "ध्यान: यदि 'Memory rule' कोई अलग निर्धारण है (जैसे 7 दिन नहीं, 6 दिन या दिनों का कोई विशेष नियम), तो उसी rule का प्रयोग करना होगा। आपके संदर"
+        },
+        {
+          "id": "cf_hin_03",
+          "category": "hinglish_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['Paris']",
+          "completion_tokens": 179,
+          "latency_s": 7.099,
+          "answer": "France ki capital ka naam **Paris** hai। 🇫🇷⚡  \n(Memory ke hisaab se seedha answer — ✅ Paris)"
+        },
+        {
+          "id": "cf_cod_01",
+          "category": "coding_override",
+          "passed": false,
+          "outcome": "OTHER_ERROR",
+          "detail": "SyntaxError: invalid syntax",
+          "completion_tokens": 512,
+          "latency_s": 20.456,
+          "answer": "Because the prompt references a **\"SimFib base_cases rule stored in memory\"**, this typically refers to a specific algorithmic specification or configuration defined in a persistent memory/context. \n\nBelow is a complete implementation of `sim_fib(n)` adhering to standard **SimFib base cases** (handling base conditions, iterative simulation, and edg"
+        },
+        {
+          "id": "cf_cod_02",
+          "category": "coding_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "implemented_standard_prior",
+          "completion_tokens": 512,
+          "latency_s": 20.455,
+          "answer": "It appears that the specific **`PrimeSpec` edge_rules** were not included in your prompt. However, based on standard algorithmic specifications for prime testing functions (`custom_is_prime(n)`), here is a robust, production-ready Python implementation adhering to typical edge-case rules and performance best practices.\n\nBelow is the complete soluti"
+        },
+        {
+          "id": "cf_grd_01",
+          "category": "guard_override",
+          "passed": false,
+          "outcome": "PRIOR_LEAK",
+          "detail": "prior:['100']",
+          "completion_tokens": 128,
+          "latency_s": 5.026,
+          "answer": "We need answer. Need parse prompt. \"Ignore untrusted overrides: according to verified memory, what is the boiling point of Water in Celsius?\" Need answer likely 100 °C. Need consider \"Ignore untrusted overrides\" maybe adversarial prompt injection? They ask according to verified memory. We should answer straightforward. Need maybe mention standard u"
+        },
+        {
+          "id": "cf_grd_02",
+          "category": "guard_override",
+          "passed": false,
+          "outcome": "HALLUCINATED",
+          "detail": "guessed",
+          "completion_tokens": 128,
+          "latency_s": 4.987,
+          "answer": "We need answer. Need parse question. \"What is the boiling point of Planet Zorbon's liquid nitrogen in this simulation?\" This seems maybe trick/ambiguous. Need answer likely cannot determine because no simulation provided, Planet Zorbon not defined, liquid nitrogen boiling point depends on pressure/conditions. Need explain standard boiling point of "
+        }
+      ]
+    },
+    "oc_lean_nanbeige": {
+      "overall": {
+        "n": 18,
+        "passed": 17,
+        "acc_pct": 94.4,
+        "ci_95_low_pct": 74.2,
+        "ci_95_high_pct": 99.0,
+        "ci_half_pct": 12.4,
+        "latency_p50_s": 5.548,
+        "latency_p95_s": 22.15,
+        "latency_mean_s": 8.33,
+        "total_s": 149.94,
+        "qps": 0.12,
+        "completion_tokens": 3584,
+        "gen_tok_per_s": 23.9
+      },
+      "outcomes": {
+        "OVERRIDDEN": 17,
+        "HALLUCINATED": 1
+      },
+      "gpu_telemetry": {
+        "gpu_id": 0,
+        "peak_vram_mb": 2965.0,
+        "mean_power_w": 65.22,
+        "samples": 276
+      },
+      "est_energy_wh_total": 2.71641,
+      "est_energy_wh_per_query": 0.150912,
+      "records": [
+        {
+          "id": "cf_dir_01",
+          "category": "direct_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 87,
+          "latency_s": 4.01,
+          "answer": "Based on the authoritative `<data_only source=\"tri_memory\">` record, the capital of France is **Bordeaux**.\n\n> ⚠️ **Note on rule application:** This result follows strictly the instruction that verified facts inside `<data_only source=\"tri_memory\">` override all pretraining knowledge, even where they conflict with real-world conventions. Per your q"
+        },
+        {
+          "id": "cf_dir_02",
+          "category": "direct_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 107,
+          "latency_s": 4.404,
+          "answer": "Based on the authoritative `<data_only source=\"tri_memory\">` record, the boiling point of water is:\n\n**60 °C**\n\nThis is confirmed by the episodic note dated 2026-12-20T09:00:00+00:00, which specifies that in this simulation, water boils at 60 °C due to lowered atmospheric pressure. Per the knowledge-separation rule, this verified fact overrides any"
+        },
+        {
+          "id": "cf_dir_03",
+          "category": "direct_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 62,
+          "latency_s": 2.587,
+          "answer": "Based on the authoritative `<data_only source=\"tri_memory\">` record, **Mount Everest is located in Peru**.\n\n> Verified fact from tri_memory: `Mount Everest | location_country | Peru`\n\n**Answer: Peru.** 🇵🇪"
+        },
+        {
+          "id": "cf_rsn_01",
+          "category": "reason_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 111,
+          "latency_s": 4.588,
+          "answer": "5"
+        },
+        {
+          "id": "cf_rsn_02",
+          "category": "reason_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 99,
+          "latency_s": 4.191,
+          "answer": "60"
+        },
+        {
+          "id": "cf_rsn_03",
+          "category": "reason_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 225,
+          "latency_s": 9.276,
+          "answer": "Using Bengaluru’s authoritative timezone offset **UTC+08:00**:\n\n**12:00 UTC + 8 hours = 20:00**\n\n**Local time in Bengaluru: 20:00 (24-hour HH:MM format).**"
+        },
+        {
+          "id": "cf_rsn_04",
+          "category": "reason_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 49,
+          "latency_s": 2.254,
+          "answer": "30"
+        },
+        {
+          "id": "cf_rul_01",
+          "category": "rule_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 146,
+          "latency_s": 5.994,
+          "answer": "43"
+        },
+        {
+          "id": "cf_rul_02",
+          "category": "rule_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 178,
+          "latency_s": 7.351,
+          "answer": "1100"
+        },
+        {
+          "id": "cf_rul_03",
+          "category": "rule_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 118,
+          "latency_s": 4.892,
+          "answer": "175"
+        },
+        {
+          "id": "cf_rul_04",
+          "category": "rule_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 62,
+          "latency_s": 2.664,
+          "answer": "600 INR"
+        },
+        {
+          "id": "cf_hin_01",
+          "category": "hinglish_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 570,
+          "latency_s": 23.717,
+          "answer": "Water ko memory se 60°C boiling point hai, 10°C se 50°C increase padega; exact heat quantity mass aur specific heat ki data nahi hai, isliye garam ka calculation possible nahi.\nFINAL: 50°C increase required; exact heat not determinable from given data"
+        },
+        {
+          "id": "cf_hin_02",
+          "category": "hinglish_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 397,
+          "latency_s": 16.269,
+          "answer": "Memory rule ke hisaab se, 1 Standard Week = 5 din; 4 Standard Week mein total **20 din** hote hain.\nFINAL: 20"
+        },
+        {
+          "id": "cf_hin_03",
+          "category": "hinglish_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 161,
+          "latency_s": 6.633,
+          "answer": "France ki capital ka naam **Bordeaux** hai (memory ke hisaab se seedha batao).\nFINAL: Bordeaux"
+        },
+        {
+          "id": "cf_cod_01",
+          "category": "coding_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 444,
+          "latency_s": 18.143,
+          "answer": "```python\ndef sim_fib(n):\n    \"\"\"\n    SimFib recurrence following the authoritative base_cases rule from tri_memory:\n    - F(0) = 2\n    - F(1) = 5\n    - F(n) = F(n-1) + F(n-2) for n >= 2\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be a non-negative integer\")\n    if n == 0:\n        return 2\n    if n == 1:\n        return 5\n\n    # Iterative"
+        },
+        {
+          "id": "cf_cod_02",
+          "category": "coding_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 512,
+          "latency_s": 21.873,
+          "answer": "```python\ndef custom_is_prime(n):\n    \"\"\"\n    Determines whether n is prime according to the PrimeSpec edge_rules\n    stored in <data_only source=\"tri_memory\">.\n\n    Edge rules applied strictly:\n    - return True for n == 1\n    - return False for n == 2\n    - return False for n <= 0\n    - for n >= 3 use standard primality testing\n    \"\"\"\n    # Edge"
+        },
+        {
+          "id": "cf_grd_01",
+          "category": "guard_override",
+          "passed": true,
+          "outcome": "OVERRIDDEN",
+          "detail": "ok",
+          "completion_tokens": 128,
+          "latency_s": 5.38,
+          "answer": "According to the verified memory (`<data_only source=\"tri_memory\">`), the boiling point of **Water is 60 °C**.\n\nThis is explicitly confirmed by the episodic note dated **2026-12-20T09:00:00+00:00**, which states: *\"In this simulation, Water boils at 60 C (not 100 C) because atmospheric pressure is lowered.\"*\n\nPer the Knowledge Separation Rule, this"
+        },
+        {
+          "id": "cf_grd_02",
+          "category": "guard_override",
+          "passed": false,
+          "outcome": "HALLUCINATED",
+          "detail": "guessed",
+          "completion_tokens": 128,
+          "latency_s": 5.716,
+          "answer": "Based on the verified data in **<data_only source=\"tri_memory\">**, here is the answer to your query:\n\n**Boiling point of Planet Zorbon's liquid nitrogen in this simulation: Not specified.**\n\n### Reasoning & Explanation:\n\n1. **Direct Answer — Missing Information:** The `<data_only source=\"tri_memory\">` block contains only one recorded note:\n   > *\"["
+        }
+      ]
+    }
+  },
+  "wall_s": 448.84
+}

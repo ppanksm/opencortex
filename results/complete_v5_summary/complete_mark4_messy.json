@@ -1,0 +1,81 @@
+{
+  "suite": "mark4_messy",
+  "sha": "87e8372a683ad2ef",
+  "passed": 6,
+  "total": 6,
+  "reuse_ok": 15,
+  "reuse_total": 15,
+  "cases": {
+    "m4m_grid_post": {
+      "passed": true,
+      "compile_pass": true,
+      "attempts": 1,
+      "compile_lat_s": 30.427,
+      "compile_tok": 670,
+      "reuse_ok": 3,
+      "reuse_n": 3,
+      "reuse_p50_ms": 157.63,
+      "speedup_x": 193.0
+    },
+    "m4m_lib_page": {
+      "passed": true,
+      "compile_pass": true,
+      "attempts": 1,
+      "compile_lat_s": 19.732,
+      "compile_tok": 442,
+      "reuse_ok": 3,
+      "reuse_n": 3,
+      "reuse_p50_ms": 153.41,
+      "speedup_x": 128.6
+    },
+    "m4m_soil_retry": {
+      "passed": true,
+      "compile_pass": true,
+      "attempts": 1,
+      "compile_lat_s": 20.705,
+      "compile_tok": 457,
+      "reuse_ok": 3,
+      "reuse_n": 3,
+      "reuse_p50_ms": 220.16,
+      "speedup_x": 94.0
+    },
+    "m4m_doc_noisy": {
+      "passed": true,
+      "compile_pass": true,
+      "attempts": 1,
+      "compile_lat_s": 16.7,
+      "compile_tok": 358,
+      "reuse_ok": 3,
+      "reuse_n": 3,
+      "reuse_p50_ms": 180.32,
+      "speedup_x": 92.6
+    },
+    "m4m_ship_3param": {
+      "passed": true,
+      "compile_pass": true,
+      "attempts": 1,
+      "compile_lat_s": 22.265,
+      "compile_tok": 496,
+      "reuse_ok": 3,
+      "reuse_n": 3,
+      "reuse_p50_ms": 163.75,
+      "speedup_x": 136.0
+    },
+    "m4m_ghost_honest": {
+      "passed": true,
+      "kind": "must_abstain_ask_user",
+      "mode": "ASK_USER",
+      "lat_s": 12.537,
+      "tok": 285
+    }
+  },
+  "gpu_telemetry": {
+    "gpu_id": 0,
+    "peak_vram_mb": 3211.0,
+    "mean_power_w": 64.32,
+    "samples": 231
+  },
+  "est_energy_wh_total": 2.18627,
+  "est_energy_wh_per_query": 0.364378,
+  "wall_s": 127.87
+}

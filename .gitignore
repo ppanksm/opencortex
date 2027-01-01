@@ -18,6 +18,7 @@ bin/
 *.faiss
 benchmarks/million_ctx/corpus_1m.jsonl
 results/kaggle_run_v4/
+results/complete_run_v5/
 
 # Local runtime memory stores (keep Markdown playbooks!)
 memory/interact_store/

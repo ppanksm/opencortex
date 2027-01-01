@@ -1,0 +1,55 @@
+{
+  "timestamp_utc": "2027-01-01T04:16:56Z",
+  "gpu": {
+    "available": true,
+    "gpu_id": 1,
+    "name": "Tesla T4",
+    "vram_total_mb": 15360.0,
+    "vram_used_mb": 0.0,
+    "power_draw_w": 13.41,
+    "compute_cap": "7.5",
+    "driver": "580.178.04"
+  },
+  "quant": "Q4_K_M",
+  "model": "Nanbeige4.3-3B-Q4_K_M.gguf",
+  "mcq_mode": "grammar1",
+  "mmlu_fewshot": 0,
+  "local_official_subset": false,
+  "num_shards": 2,
+  "shard_id": 1,
+  "runs": {
+    "gsm8k_opencortex": {
+      "bench": "gsm8k",
+      "mode": "opencortex",
+      "status": "complete",
+      "expected_n": 659,
+      "dataset_sha": "dbde6d2dd7cb7201_n1319",
+      "ckpt_path": "/kaggle/working/opencortex_results/full_Q4_K_M_gsm8k_opencortex_s1of2.jsonl",
+      "overall": {
+        "n": 659,
+        "passed": 516,
+        "acc_pct": 78.3,
+        "ci_95_low_pct": 75.0,
+        "ci_95_high_pct": 81.3,
+        "ci_half_pct": 3.1,
+        "latency_p50_s": 3.176,
+        "latency_p95_s": 9.639,
+        "latency_mean_s": 4.106,
+        "total_s": 2706.09,
+        "qps": 0.244,
+        "completion_tokens": 82295,
+        "gen_tok_per_s": 30.41
+      },
+      "gpu_telemetry": {
+        "gpu_id": 1,
+        "peak_vram_mb": 2835.0,
+        "mean_power_w": 63.33,
+        "samples": 5842
+      },
+      "est_energy_wh_total": 47.60463,
+      "est_energy_wh_per_query": 0.072238,
+      "tool_used_items": 659
+    }
+  },
+  "paired_comparisons": {}
+}
