@@ -8,6 +8,7 @@ Run directly on a laptop (CPU) or Kaggle/GPU (-ngl 99):
     python3 src/interact.py --ask "Explain recursion simply in Hinglish."
 
 Modes (switch anytime with /mode):
+  auto    Unified auto-router (default): Mark-IV tools -> Mark-I/III memory -> Mark-VI docs -> Mark-III math/code -> self/chat
   chat    Fast multi-turn conversation (direct frozen Nanbeige4.3-3B, /think on|off)
   tools   Exact CALC (SymPy) + PYTHON sandbox loop (up to 4 steps, zero mental-math slips)
   docs    Mark-VI Virtual Context OS (load 1M+ tokens of files/folders into SQLite FTS5
@@ -33,7 +34,10 @@ from src.llm_runtime import LlamaServer
 from src.mark2_engine import safe_eval_symbolic
 from src.mark2_v2 import parse_raw_action
 from src.metrics import read_proc_memory_mb
+from src.skill_memory import SkillLibrary
 from src.symbolic_tools import check_unit_and_decimal_hints, exec_symbolic_python
+from src.tool_registry import ToolRegistry
+from src.unified_cortex import UnifiedOpenCortex
 from src.verifier import strip_think_tags
 from src.virtual_context import PagedContextStore, VirtualContextAgent, _parse_map_scan_args
 
@@ -42,10 +46,15 @@ SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".venv", "v
 
 HELP_TEXT = """
 Modes:
-  /mode chat                         Direct multi-turn chat (default)
+  /mode auto                         Unified auto-router across Mark-I to Mark-VI (default)
+  /mode chat                         Direct multi-turn chat
   /mode tools                        Exact CALC (SymPy) + PYTHON sandbox loop
   /mode docs                         Mark-VI Virtual Context OS (1M+ tokens inside 4K window)
   /mode memory                       Mark-I Tri-Memory (/teach, /note, /facts, /sleep)
+
+Learn-to-Tool (Mark-IV):
+  /tools                             List compiled reusable Python tools
+  /api <doc_file> | <request>        Sanitize API doc, compile/test/register reusable tool
 
 Document Archive (Virtual Context OS — 0 LLM tokens for /grep & /scan):
   /load <file_or_folder>             Index local file(s) or codebase folder into SQLite FTS5
@@ -54,7 +63,7 @@ Document Archive (Virtual Context OS — 0 LLM tokens for /grep & /scan):
   /grep <literal>                    Instant exact scan across the entire loaded archive
   /scan <tok> | filter=W | agg=sum   Instant count/sum scan across the entire archive
 
-Tri-Memory (loads embedder only when /mode memory is used):
+Tri-Memory (loads embedder only when /mode memory or memory routing is needed):
   /teach Subject | predicate | obj   Store verified fact (zero retraining)
   /note <text>                       Store timestamped episodic note
   /facts                             List active semantic facts
@@ -256,7 +265,7 @@ def _ensure_memory(state: dict[str, Any], embed_path: Path | None, llama_bin: Pa
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="OpenCortex Unified Interactive CLI (chat / tools / 1M+ docs / memory)")
-    ap.add_argument("--mode", choices=["chat", "tools", "docs", "memory"], default="chat")
+    ap.add_argument("--mode", choices=["auto", "chat", "tools", "docs", "memory"], default="auto")
     ap.add_argument("--model", default="")
     ap.add_argument("--embedder", default="")
     ap.add_argument("--llama-bin", default="")
@@ -291,6 +300,9 @@ def main() -> None:
     srv.start()
 
     store = PagedContextStore(db_path, page_tokens=220, overlap_chars=120, digest_group_pages=40)
+    tool_reg = ToolRegistry(mem_dir / "tools")
+    skills_dir = MEMORY_DIR / "skills"
+    skill_lib = SkillLibrary(skills_dir) if skills_dir.exists() else None
     state: dict[str, Any] = {
         "mode": args.mode,
         "think": bool(args.think),
@@ -302,6 +314,8 @@ def main() -> None:
         "memory": None,
         "seeker": None,
         "store": store,
+        "tool_registry": tool_reg,
+        "skill_lib": skill_lib,
     }
 
     try:
@@ -315,7 +329,42 @@ def main() -> None:
 
         def _answer_query(q: str) -> None:
             mode = state["mode"]
-            if mode == "chat":
+            if mode == "auto":
+                # Auto-load existing persistent Tri-Memory only if semantic.db already exists
+                if state["memory"] is None and (mem_dir / "semantic.db").exists() and embed_path and embed_path.exists():
+                    try:
+                        _ensure_memory(state, embed_path, llama_bin, args.threads, mem_dir)
+                    except Exception:
+                        pass
+                def _lazy_mem() -> Any:
+                    m, _ = _ensure_memory(state, embed_path, llama_bin, args.threads, mem_dir)
+                    return m
+                cortex = UnifiedOpenCortex(
+                    srv,
+                    memory=state["memory"],
+                    skill_lib=state["skill_lib"],
+                    tool_registry=state["tool_registry"],
+                    store=state["store"],
+                    self_card=_load_self_card(),
+                    ctx_window=args.ctx,
+                    max_tokens=state["max_tokens"],
+                    enable_thinking=state["think"],
+                )
+                out = cortex.handle(
+                    q,
+                    history=state["history"],
+                    ensure_memory_fn=_lazy_mem if (embed_path and embed_path.exists()) else None,
+                )
+                ans = out["answer"]
+                state["history"].append({"role": "user", "content": q})
+                state["history"].append({"role": "assistant", "content": ans})
+                print(f"\nOpenCortex [auto -> {out['route']}]> {ans}\n")
+                if state["trace"]:
+                    for tr in out.get("trace", []):
+                        print(f"  [STEP {tr.get('step', 0)}] {tr.get('action', '')}: {tr.get('summary', '')}")
+                    print(f"  [META] reason={out['route_reason']} prov={out['provenance']} tok={out['completion_tokens']} lat={out['latency_s']:.2f}s\n")
+
+            elif mode == "chat":
                 self_card = _load_self_card()
                 sys_prompt = (
                     "You are OpenCortex. Answer concisely and honestly in the user's language (English or Hinglish).\n"
@@ -396,11 +445,27 @@ def main() -> None:
                 if cmd == "/help":
                     print(HELP_TEXT + "\n")
                 elif cmd == "/mode":
-                    if arg in ("chat", "tools", "docs", "memory"):
+                    if arg in ("auto", "chat", "tools", "docs", "memory"):
                         state["mode"] = arg
                         print(f"Switched mode -> {arg}\n")
                     else:
-                        print("Usage: /mode chat|tools|docs|memory\n")
+                        print("Usage: /mode auto|chat|tools|docs|memory\n")
+                elif cmd == "/tools":
+                    tools = state["tool_registry"].list_tools()
+                    print("\n".join(f"  - {t['id']}: params={t['params']} uses={t['uses']} avg_ms={t['avg_ms']}" for t in tools) or "(no compiled tools yet)")
+                    print()
+                elif cmd == "/api":
+                    if "|" not in arg:
+                        print("Usage: /api <doc_file> | <request>\n")
+                    else:
+                        fp_s, req = [x.strip() for x in arg.split("|", 1)]
+                        fp = Path(fp_s).expanduser()
+                        if not fp.exists():
+                            print(f"Doc file not found: {fp}\n")
+                        else:
+                            cortex = UnifiedOpenCortex(srv, memory=state["memory"], skill_lib=state["skill_lib"], tool_registry=state["tool_registry"], store=state["store"], self_card=_load_self_card(), ctx_window=args.ctx, max_tokens=state["max_tokens"])
+                            out = cortex.handle(req, api_doc=fp.read_text(encoding="utf-8", errors="ignore"))
+                            print(f"OpenCortex [auto -> {out['route']}]> {out['answer']}\n  [META] prov={out['provenance']} lat={out['latency_s']:.2f}s\n")
                 elif cmd == "/load":
                     if not arg:
                         print("Usage: /load <file_or_folder>\n")
