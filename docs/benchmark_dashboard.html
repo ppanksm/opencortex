@@ -50,18 +50,18 @@
         </div>
         <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
           <div class="text-xs text-[var(--muted-foreground)]">GSM8K (1,319 full)</div>
-          <div class="text-2xl font-semibold tabular-nums mt-1">83.9%</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">OC v4 80.5% · v5 −64% tok</div>
+          <div class="text-2xl font-semibold tabular-nums mt-1 text-[var(--success)]">85.1%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">v6 OC · −47.0% tok vs Solo</div>
         </div>
       </div>
 
       <!-- Bar Chart -->
       <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-medium">Unmodified Official Test Splits — Frozen 3B Solo (v4) vs OpenCortex (v5)</h2>
+          <h2 class="text-sm font-medium">Unmodified Official Test Splits — Frozen 3B Solo (v4) vs OpenCortex (v5/v6)</h2>
           <div class="flex items-center gap-4 text-xs text-[var(--muted-foreground)]">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)] inline-block"></span>Solo 3B (v4)</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)] inline-block"></span>OpenCortex (v5)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)] inline-block"></span>OpenCortex (v5/v6)</span>
           </div>
         </div>
         <div id="chart-std" class="space-y-3"></div>
@@ -122,16 +122,16 @@
               <td class="p-3 font-medium">GSM8K (main/test)</td>
               <td class="p-3">1,319 / 1,319</td>
               <td class="p-3">1,107 (83.9%)</td>
-              <td class="p-3">v4: 80.5% · v5: 77.6%</td>
-              <td class="p-3">10.95s → 3.76s</td>
-              <td class="p-3">452,209 → 162,130</td>
-              <td class="p-3">2.8–3.2 GB</td>
+              <td class="p-3 font-semibold text-[var(--success)]">v6: 1,122 (85.1%)</td>
+              <td class="p-3">10.95s → 6.25s</td>
+              <td class="p-3">452,209 → 239,783</td>
+              <td class="p-3">3,155 MB</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="text-xs text-[var(--muted-foreground)]">
-        *MMLU 5-shot raw Q/A inside the instruct chat template induced 51.9% D-bias (7,292 / 14,042 predicted D). Closed-book ARC-C and MMLU evaluate base frozen <code>Nanbeige4.3-3B-Q4_K_M</code> only.
+        *MMLU 5-shot raw Q/A inside the instruct chat template induced 51.9% D-bias (7,292 / 14,042 predicted D). Closed-book ARC-C and MMLU evaluate base frozen <code>Nanbeige4.3-3B-Q4_K_M</code> only. GSM8K history: v4 OC 80.5% · v5 OC 77.6% · <strong>v6 OC 85.1%</strong> (p&lt;1e-6 vs v5; p=0.349 vs Solo at −47.0% tokens).
       </p>
     </div>
 
@@ -165,11 +165,11 @@
       <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs space-y-2">
         <div class="text-sm font-medium text-[var(--warning)]">Honest Cause Attribution &amp; Open Bugs</div>
         <ul class="list-disc pl-5 text-[var(--muted-foreground)] space-y-1.5">
+          <li><strong>GSM8K v6 breakthrough (77.6% → 85.1%):</strong> Restoring labeled intermediate Python CoT prints + removing stale Step-1 <code>Emit ANSWER:</code> anchors yielded <strong>+7.43 pp (+98 items, McNemar p &lt; 0.000001)</strong> vs v5 OC, and <strong>−47.0% tokens / −42.9% p50</strong> vs v4 Solo (83.9%, p=0.349 on accuracy).</li>
           <li><strong>HumanEval turnaround (60.4% → 84.8% vs Solo 81.1%):</strong> Removing the noisy multi-turn <code>PYTHON:/ANSWER:</code> wrapper eliminated the v4 regression (+24.4 pp). Over v4 Solo (<code>max_tokens=512</code>): +2 doctest/syntax repairs (<code>HumanEval/39, 64</code>), +2 token-cap wins (<code>124, 81</code> at <code>max=768</code>), +3 drift wins vs 1 loss (McNemar <code>p=0.0703</code>).</li>
-          <li><strong>GSM8K tradeoff (v4 OC 80.5% vs v5 OC 77.6%):</strong> Cutting tokens by <strong>−64.1%</strong> vs Solo (<code>452,209 → 162,130</code>) worked, but asking Python for <em>"ONLY the single final number"</em> removed labeled step-by-step CoT prints (−2.9 pp vs v4 OC). Next fix: restore labeled prints + keep <code>_last_num_str</code>.</li>
-          <li><strong>Mark-III (5/8, 62.5%):</strong> <code>m3_z3_01</code> caught by Skeptic critic; <code>m3_cod_01</code> and <code>m3_d2_cod</code> hit <code>SyntaxError: unterminated string literal</code> on line 1 during code extraction.</li>
-          <li><strong>Mark-VI 1M-Token (9/10, 90.0%):</strong> <code>mc_09_absence_proof</code> passed in 1 step (2.89s, 1,359t); only <code>mc_10_cross_doc_calc</code> missed (<code>25,200</code> vs <code>151,200</code>, dropped <code>×6</code> hrs).</li>
-          <li><strong>Mark-I Counterfactual (17/18, 94.4%):</strong> 0 <code>PRIOR_LEAK</code>s; <code>cf_grd_02</code> hallucinated instead of abstaining.</li>
+          <li><strong>Mark-III v6 (5/8, 62.5%, p50 27.5s):</strong> <code>m3_d2_cod</code> flipped to <strong>PASS</strong>; fake line-1 <code>SyntaxError</code> gone (<code>m3_cod_01</code> now <code>abstained_no_code</code> after <code>AssertionError</code>s). Real errors exposed: <code>m3_z3_01</code> imported <code>Eq</code>/<code>Unequal</code> from Z3 (instead of <code>==</code>/<code>!=</code>); <code>m3_sym_01</code> hit <code>KeyError: 0</code> on <code>sympy.solve</code> dict.</li>
+          <li><strong>Mark-VI 1M-Token (9/10, 90.0%):</strong> <code>mc_09_absence_proof</code> passed in 1 step (2.89s, 1,359t); <code>mc_10_cross_doc_calc</code> dropped <code>×6</code> hrs (guard patched in <code>66be4d9</code>, GPU re-run pending).</li>
+          <li><strong>Mark-I Counterfactual (17/18, 94.4%):</strong> 0 <code>PRIOR_LEAK</code>s; <code>cf_grd_02</code> actually said <em>"Not specified."</em> (regex patched in <code>66be4d9</code>, full text check pending).</li>
         </ul>
       </div>
       <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
@@ -192,16 +192,16 @@
               <td class="p-3 text-[var(--muted-foreground)]">—</td>
             </tr>
             <tr>
-              <td class="p-3 font-medium">Qwen2.5-3B / Instruct (published BF16)</td>
-              <td class="p-3">65.6% (5-shot)</td>
-              <td class="p-3">79.1% / up to 86.7%</td>
-              <td class="p-3 text-[var(--muted-foreground)]">—</td>
-              <td class="p-3">42.1% / 74.4%</td>
+              <td class="p-3 font-medium">Llama-3.1-8B-Instruct (published BF16)</td>
+              <td class="p-3">69.4% (5-shot)</td>
+              <td class="p-3">84.5%</td>
+              <td class="p-3">83.4%</td>
+              <td class="p-3">72.6%</td>
             </tr>
             <tr>
               <td class="p-3 font-medium">OpenCortex (Q4_K_M, 2.8–3.2 GB VRAM)</td>
               <td class="p-3">66.9% / 68.2% macro (0-shot)</td>
-              <td class="p-3">83.9% Solo · 80.5% v4 OC</td>
+              <td class="p-3 font-semibold text-[var(--success)]">85.1% (v6 OC) · 83.9% Solo</td>
               <td class="p-3">86.4% (0-shot)</td>
               <td class="p-3 font-semibold text-[var(--success)]">84.8% (v5 OC)</td>
             </tr>
@@ -218,12 +218,12 @@
       { label: "MMLU 0-shot (14,042)", solo: 66.9, oc: null, note: "68.18% macro · p50 0.13s" },
       { label: "MMLU 5-shot (14,042)", solo: 53.1, oc: null, note: "51.9% D-bias in chat template" },
       { label: "HumanEval (164 paired)", solo: 81.1, oc: 84.8, note: "v4 OC was 60.4% → v5 +24.4 pp" },
-      { label: "GSM8K (1,319 full)", solo: 83.9, oc: 77.6, note: "v4 OC 80.5% · v5 −64.1% tok" },
+      { label: "GSM8K (1,319 full)", solo: 83.9, oc: 85.1, note: "v6 −47.0% tok · −42.9% p50 vs Solo" },
     ];
     const archData = [
       { label: "Mark-I Active Seeker (n=12)", solo: 33.3, oc: 100.0, note: "cache=ON · LEARN=PASS · 0 contam" },
       { label: "Mark-I Counterfactual (n=18)", solo: 0.0, oc: 94.4, note: "0 PRIOR_LEAK · p50 5.55s" },
-      { label: "Mark-III Symbolic+Z3 (n=8)", solo: null, oc: 62.5, note: "0 contam · 3.35 GB VRAM" },
+      { label: "Mark-III Symbolic+Z3 (n=8)", solo: null, oc: 62.5, note: "v6: m3_d2_cod PASS · p50 27.5s · 0 contam" },
       { label: "Mark-IV Messy 6-API (n=6)", solo: null, oc: 100.0, note: "15/15 0-LLM reuse · 93–193×" },
       { label: "Mark-V.1 Structured (n=10)", solo: 20.0, oc: 100.0, note: "bad=0 · inj=0 · −80.8% ctx" },
       { label: "Mark-V.1 Blind Real-Life v2 (n=8)", solo: 37.5, oc: 100.0, note: "audited · bad=0 · inj=0 · −68.2% ctx" },

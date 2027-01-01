@@ -1,0 +1,56 @@
+{
+  "best": {
+    "label": "fa_f16",
+    "flash_attn": "on",
+    "kv_cache_type": null,
+    "ok": true,
+    "delta_vram_mb": 3133.0,
+    "load_time_s": 26.09,
+    "warmup_s": 17.429,
+    "mean_lat_s": 0.0601,
+    "p1_s": 0.0636,
+    "p2_s": 0.0567,
+    "pp_tps": 492.3
+  },
+  "all": [
+    {
+      "label": "safe_f16",
+      "flash_attn": "off",
+      "kv_cache_type": null,
+      "ok": true,
+      "delta_vram_mb": 3301.0,
+      "load_time_s": 73.09,
+      "warmup_s": 64.656,
+      "mean_lat_s": 0.0701,
+      "p1_s": 0.0817,
+      "p2_s": 0.0584,
+      "pp_tps": 380.0
+    },
+    {
+      "label": "fa_f16",
+      "flash_attn": "on",
+      "kv_cache_type": null,
+      "ok": true,
+      "delta_vram_mb": 3133.0,
+      "load_time_s": 26.09,
+      "warmup_s": 17.429,
+      "mean_lat_s": 0.0601,
+      "p1_s": 0.0636,
+      "p2_s": 0.0567,
+      "pp_tps": 492.3
+    },
+    {
+      "label": "fa_q8",
+      "flash_attn": "on",
+      "kv_cache_type": "q8_0",
+      "ok": true,
+      "delta_vram_mb": 2807.0,
+      "load_time_s": 2.29,
+      "warmup_s": 0.254,
+      "mean_lat_s": 0.0738,
+      "p1_s": 0.0754,
+      "p2_s": 0.0723,
+      "pp_tps": 412.5
+    }
+  ]
+}

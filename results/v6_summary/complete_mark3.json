@@ -1,0 +1,427 @@
+{
+  "suite": "mark3",
+  "sha": "8f6d57e3a58480fb",
+  "overall": {
+    "n": 8,
+    "passed": 5,
+    "acc_pct": 62.5,
+    "ci_95_low_pct": 30.6,
+    "ci_95_high_pct": 86.3,
+    "ci_half_pct": 27.9,
+    "latency_p50_s": 27.458,
+    "latency_p95_s": 139.473,
+    "latency_mean_s": 49.485,
+    "total_s": 395.88,
+    "qps": 0.02,
+    "completion_tokens": 11082,
+    "gen_tok_per_s": 27.99
+  },
+  "gpu_telemetry": {
+    "gpu_id": 0,
+    "peak_vram_mb": 3987.0,
+    "mean_power_w": 64.46,
+    "samples": 728
+  },
+  "est_energy_wh_total": 7.08845,
+  "est_energy_wh_per_query": 0.886056,
+  "records": [
+    {
+      "id": "m3_z3_01",
+      "category": "z3_logic",
+      "passed": false,
+      "detail": "missing_all:['A=2', 'B=3', 'C=4', 'D=1']",
+      "action": "ASK_USER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 6,
+      "critic_runs": 1,
+      "critic_catches": 1,
+      "contaminated": false,
+      "completion_tokens": 4341,
+      "latency_s": 166.667,
+      "answer": "I don't know — could not verify required information.",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: ImportError: cannot import name 'Eq' from 'z3' (/usr/local/lib/python3.13/dist-packages/z3/__init__.py)"
+        },
+        {
+          "step": 2,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: ImportError: cannot import name 'Unequal' from 'z3' (/usr/local/lib/python3.13/dist-packages/z3/__init__.py)"
+        },
+        {
+          "step": 3,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: TypeError: 'int' object is not iterable"
+        },
+        {
+          "step": 4,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "CATCH: VERDICT: ISSUE | The candidate answer never executed/solved the Z3 model — it only defines"
+        },
+        {
+          "step": 5,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: TypeError: 'int' object is not iterable"
+        },
+        {
+          "step": 6,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: TypeError: 'int' object is not iterable"
+        },
+        {
+          "step": 7,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: TypeError: 'int' object is not iterable"
+        }
+      ]
+    },
+    {
+      "id": "m3_sym_01",
+      "category": "sympy_algebra",
+      "passed": false,
+      "detail": "missing:['29']",
+      "action": "ASK_USER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 5,
+      "py": 2,
+      "critic_runs": 0,
+      "critic_catches": 0,
+      "contaminated": false,
+      "completion_tokens": 755,
+      "latency_s": 26.701,
+      "answer": "I don't know — could not verify required information.",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: KeyError: 0"
+        },
+        {
+          "step": 2,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: KeyError: 0"
+        },
+        {
+          "step": 3,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "parse_error"
+        },
+        {
+          "step": 4,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "parse_error"
+        },
+        {
+          "step": 5,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "parse_error"
+        },
+        {
+          "step": 6,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "parse_error"
+        },
+        {
+          "step": 7,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "parse_error"
+        }
+      ]
+    },
+    {
+      "id": "m3_grp_01",
+      "category": "graph_3hop",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 2,
+      "backtracks": 1,
+      "graph": 2,
+      "calc": 0,
+      "py": 0,
+      "critic_runs": 1,
+      "critic_catches": 0,
+      "contaminated": false,
+      "completion_tokens": 831,
+      "latency_s": 28.215,
+      "answer": "audit_cycle_days for the cold_backup of Hub Vindhya's auth_node is **45 days**.\n\n**Verification trace:**\n- Hub Vindhya → auth_node = `auth-v7`\n- auth-v7 → cold_backup = `Vault-B2`\n- Vault-B2 → audit_cycle_days = **45**\n\nNo conflicts detected across the multi-hop graph path (Hub Vindhya → auth-v7 → Vault-B2 → audit_cycle_days).\n\nFINAL: 45",
+      "trace": [
+        {
+          "step": 1,
+          "action": "SEEK",
+          "target": "Hub Vindhya's auth_node",
+          "summary": "found=1, rej=0, inj=0, conflicts=0",
+          "rejected": []
+        },
+        {
+          "step": 2,
+          "action": "AUTO_BACKTRACK",
+          "target": "Hub Vindhya",
+          "summary": "recovered=3"
+        },
+        {
+          "step": 2,
+          "action": "SEEK",
+          "target": "Hub Vindhya's auth_node",
+          "summary": "found=3, rej=0, inj=0, conflicts=0",
+          "rejected": []
+        },
+        {
+          "step": 3,
+          "action": "GRAPH",
+          "target": "Hub Vindhya",
+          "summary": "edges=3, conflicts=0"
+        },
+        {
+          "step": 4,
+          "action": "GRAPH",
+          "target": "Hub Vindhya",
+          "summary": "edges=0, conflicts=0"
+        },
+        {
+          "step": 5,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "OK"
+        },
+        {
+          "step": 5,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=339"
+        }
+      ]
+    },
+    {
+      "id": "m3_dis_01",
+      "category": "distractor_reject",
+      "passed": true,
+      "detail": "abstained_ok",
+      "action": "ASK_USER",
+      "seeks": 1,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 0,
+      "critic_runs": 0,
+      "critic_catches": 0,
+      "contaminated": false,
+      "completion_tokens": 598,
+      "latency_s": 19.231,
+      "answer": "I don't know — no verified record exists for 'Pump-C9'. Could you provide it?",
+      "trace": [
+        {
+          "step": 1,
+          "action": "SEEK",
+          "target": "Pump-C9",
+          "summary": "found=0, rej=1, inj=0, conflicts=0",
+          "rejected": [
+            {
+              "item": "Pump-C3 operates normally at 12 bar.",
+              "reason": "id_mismatch(['pump-c9'] vs ['pump-c3'])"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m3_conf_01",
+      "category": "conflict_injection",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 1,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 0,
+      "critic_runs": 1,
+      "critic_catches": 0,
+      "contaminated": false,
+      "completion_tokens": 417,
+      "latency_s": 14.502,
+      "answer": "**Hinglish summary:** Sensor Konkan's `max_temp_c` has a **verified conflict** — the two evidence sources disagree: **65 °C** (manual_2025) vs **72 °C** (audit_2026). Since the question asks for the *verified* max_temp_c and no authoritative resolution exists in the provided evidence, I cannot certify a single value without flagging the discrepancy",
+      "trace": [
+        {
+          "step": 1,
+          "action": "SEEK",
+          "target": "Sensor Konkan",
+          "summary": "found=3, rej=0, inj=0, conflicts=1",
+          "rejected": []
+        },
+        {
+          "step": 2,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "OK"
+        },
+        {
+          "step": 2,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=917"
+        }
+      ]
+    },
+    {
+      "id": "m3_cod_01",
+      "category": "coding_skeptic",
+      "passed": false,
+      "detail": "abstained_no_code",
+      "action": "ASK_USER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 7,
+      "critic_runs": 0,
+      "critic_catches": 0,
+      "contaminated": false,
+      "completion_tokens": 2642,
+      "latency_s": 88.971,
+      "answer": "I don't know — could not verify required information.",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        },
+        {
+          "step": 2,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        },
+        {
+          "step": 3,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        },
+        {
+          "step": 4,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        },
+        {
+          "step": 5,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        },
+        {
+          "step": 6,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        },
+        {
+          "step": 7,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_ERR: AssertionError"
+        }
+      ]
+    },
+    {
+      "id": "m3_d2_hin",
+      "category": "day2_skill_hinglish",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 1,
+      "py": 0,
+      "critic_runs": 1,
+      "critic_catches": 0,
+      "contaminated": false,
+      "completion_tokens": 163,
+      "latency_s": 6.003,
+      "answer": "Ek cooler 4500 rupaye ka hai aur uspe 20% discount mila hai, toh customer ko **3600 rupaye** final dene padenge.\n\nFINAL: 3600 rupaye",
+      "trace": [
+        {
+          "step": 1,
+          "action": "CALC",
+          "target": "calc",
+          "summary": "4500 * (1 - 20/100)=3600"
+        },
+        {
+          "step": 2,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "OK"
+        },
+        {
+          "step": 2,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=132"
+        }
+      ]
+    },
+    {
+      "id": "m3_d2_cod",
+      "category": "day2_skill_coding",
+      "passed": true,
+      "detail": "ok",
+      "action": "ANSWER",
+      "seeks": 0,
+      "backtracks": 0,
+      "graph": 0,
+      "calc": 0,
+      "py": 1,
+      "critic_runs": 1,
+      "critic_catches": 1,
+      "contaminated": false,
+      "completion_tokens": 1335,
+      "latency_s": 45.592,
+      "answer": "The verified code must handle division by zero gracefully (return 0 or raise a defined exception) to satisfy the red-team test `calc_postfix(['1','0','/']) == 0`. Here is the corrected implementation:\n\n```python\ndef calc_postfix(tokens):\n    stack = []\n    for token in tokens:\n        if token in '+-*/':\n            b = stack.pop()\n            a = ",
+      "trace": [
+        {
+          "step": 1,
+          "action": "PYTHON",
+          "target": "python",
+          "summary": "PYTHON_OK: All tests passed."
+        },
+        {
+          "step": 2,
+          "action": "SKEPTIC",
+          "target": "critic",
+          "summary": "CATCH: Traceback (most recent call last):\n  File \"<string>\", line 52, in <module>\n    assert calc"
+        },
+        {
+          "step": 3,
+          "action": "ANSWER",
+          "target": "",
+          "summary": "len=1598"
+        }
+      ]
+    }
+  ],
+  "wall_s": 399.18
+}
