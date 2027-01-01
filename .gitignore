@@ -17,6 +17,7 @@ bin/
 *.sqlite3
 *.faiss
 benchmarks/million_ctx/corpus_1m.jsonl
+results/kaggle_run_v4/
 
 # Local runtime memory stores (keep Markdown playbooks!)
 memory/interact_store/

@@ -51,16 +51,20 @@ Deep technical breakdown → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 *\*Composite re-tested `mc_06, mc_09, mc_10` after removing the literal `CODE=` prompt placeholder and fixing newline syscall parsing; raw first-pass remains `7/10 = 70.0%`.*
 
-### Official Public LLM Benchmark Subsets *(Honest Disclosure: Fixed `seed=42` Subsets, NOT Full Leaderboard Sweeps)*
-| Benchmark | Split / `n` | Solo Frozen 3B | **OpenCortex (+ Tools)** | Peak HWM RAM |
-|---|---|---:|---:|---:|
-| **ARC-Challenge** | `test` (`n=30` / 1,172) | **`27/30 = 90.0%`** (CI `74.4–96.5%`) | — *(closed-book)* | `4.605 GB` |
-| **MMLU (all)** | `test` (`n=30` / 14,042) | **`21/30 = 70.0%`** (CI `52.1–83.3%`, `21/23` answered\*\*) | — *(closed-book)* | `4.767 GB` |
-| **GSM8K** | `test` (`n=10` / 1,319) | `8/10 = 80.0%` (CI `49.0–94.3%`) | **`9/10 = 90.0%`** (CI `59.6–98.2%`, `−18.0%` tok, `−20.3%` p50) | **`4.460 GB`** |
-| **HumanEval** | `test` (`n=10` / 164) | `9/10 = 90.0%` (CI `59.6–98.2%`) | **`9/10 = 90.0%`** (`4/4` when Python ran) | **`4.492 GB`** |
+### Official Public LLM Benchmarks — Full Unmodified Splits (`Kaggle 2× Tesla T4`, `3.15 GB` VRAM, Frozen 3B)
+| Benchmark | Split / `n` | Solo Frozen 3B | **OpenCortex (+ Tools)** | Latency / Power |
+|---|---|---:|---:|---|
+| **ARC-Challenge** | `test` (**`1,172 / 1,172`**) | **`86.4%`** (CI `84.4–88.3%`) | — *(closed-book)* | `p50=0.11s`, `63.9 W`, `0.0021 Wh/q` |
+| **MMLU (0-shot)** | `all/test` (**`14,042 / 14,042`**) | **`66.9%` micro / `68.18%` macro** (CI `66.1–67.7%`) | — *(closed-book)* | `p50=0.13s`, `64.0 W`, `0.0029 Wh/q` |
+| **MMLU (5-shot)** | `all/test` (**`14,042 / 14,042`**) | `53.1%` micro / `55.03%` macro\* | — *(closed-book)* | `p50=0.12s`, `66.8 W`, `0.0031 Wh/q` |
+| **GSM8K** | `main/test` (`1,319` Solo / `1,266` OC\*\*) | **`83.9%`** (`1,107/1,319`, `CI 81.8–85.8%`) | `80.5%` (`1,019/1,266`, **`−51.3%` tok, `−48.1%` time, `~−50%` Wh/q**\*\*\*) | `p50: 10.95s → 4.67s` |
+| **HumanEval** | `pass@1` (**`164 / 164`**) | **`81.1%`** (`133/164`, `CI 74.4–86.4%`) | `60.4%` (`99/164` — wrapper regressed\*\*\*\*) | `p50: 6.06s → 9.93s` |
 
-*\*\*`7/9` MMLU misses hit `max_tokens=24` before emitting a letter; official score remains strictly `21/30 = 70.0%`.*  
-Full index, raw failures, and Kaggle full-split notebook → [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
+*\*5-shot raw Q/A inside chat template triggered `51.9%` `D`-bias (`7,292/14,042` predicted `D`).*  
+*\*\*Shard 0 hit the `240`-min wall timer cleanly at `607/660` (`53` left); paired `n=1,266`: Solo `83.81%` vs OC `80.49%` (`103` OC-only flips, `145` Solo-only).*  
+*\*\*\*Forensic bug found: `_extract_gsm8k_pred` grabbed the **first** number in multi-number `PYTHON_OK` stdout (`33` failures had `gold` as the **last** number, `11` directly inside `LOOP_GUARD`).*  
+*\*\*\*\*Multi-turn `PYTHON:/ANSWER:` wrapper hurt HumanEval when `tool==0` (`69/128 = 53.9%`), whereas non-truncated `tool>0` passed `30/31 = 96.8%` (selection bias caveat).*  
+Full Kaggle v4 report & forensic breakdown → [`results/KAGGLE_V4_FULL_REPORT.md`](results/KAGGLE_V4_FULL_REPORT.md) · Report index → [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
 
 ---
 

@@ -6,7 +6,8 @@ Every claim in OpenCortex maps directly to a locked report, raw JSON/JSONL trace
 
 | Suite | Report | Key Result | Evaluation Type |
 |---|---|---|---|
-| **Official Public Subsets** (`ARC-C`, `MMLU`, `GSM8K`, `HumanEval`) | [`results/STANDARD_BENCHMARK_REPORT.md`](../results/STANDARD_BENCHMARK_REPORT.md) | ARC-C `27/30 (90.0%)` · MMLU `21/30 (70.0%, 21/23 ans.)` · GSM8K `8/10 → 9/10` · HumanEval `9/10` both | Fixed `seed=42` subsets (`n=80` total, **NOT** full sweeps) |
+| **Full Official Public Suite (`Kaggle 2×T4` v4)** | [`results/KAGGLE_V4_FULL_REPORT.md`](../results/KAGGLE_V4_FULL_REPORT.md) | ARC-C **`86.4%`** (`1,172`) · MMLU 0-shot **`66.9%` / `68.18%` macro** (`14,042`) · MMLU 5-shot `53.1%` (`D`-bias) · GSM8K Solo **`83.9%`** (`1,319`) vs OC `80.5%` (`1,266`, **`−51%` tok / `~−50%` Wh/q**) · HumanEval Solo **`81.1%`** (`164`) vs OC `60.4%` | Unmodified full test splits, `3.15 GB` VRAM, frozen 3B |
+| **Official Public Subsets (CPU baseline)** | [`results/STANDARD_BENCHMARK_REPORT.md`](../results/STANDARD_BENCHMARK_REPORT.md) | ARC-C `27/30 (90.0%)` · MMLU `21/30 (70.0%, 21/23 ans.)` · GSM8K `8/10 → 9/10` · HumanEval `9/10` both | Fixed `seed=42` CPU subsets (`n=80`, historical) |
 | **Mark-VI Million-Token Virtual Context** | [`results/MILLION_CTX_REPORT.md`](../results/MILLION_CTX_REPORT.md) | `1.06M` unique tok in `ctx=4096`: Naive `5/10` → Raw `7/10` / Composite `8/10` (`0` inj leaks, `3–98 ms` syscalls) | A/B raw first-pass + labeled targeted composite |
 | **Mark-V.1 Blind Real-Life Prose v2** | [`results/REALLIFE_V2_REPORT.md`](../results/REALLIFE_V2_REPORT.md) | Naive `4/8 (50.0%)` → **`7/8 (87.5%)` audited** (`0` bad/scam/contam leaks, `−70.9%` ctx tok) | Strictly blind v2 (post-audit patch noted separately) |
 | **Mark-V.1 Real-Life Prose v1 (Blind)** | [`results/REALLIFE_REPORT.md`](../results/REALLIFE_REPORT.md) | Exposed person-name, variant-prefix & prose-colon gaps (`4/10` vs `5/10`) | Strictly blind diagnosis run |

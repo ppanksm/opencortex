@@ -1,5 +1,7 @@
 # OpenCortex Standard Public LLM Benchmark Report
 
+> **Update (2027-01-01):** Full unmodified public benchmark sweeps on **Kaggle `2× Tesla T4`** (`32,169+` rows, `3.15 GB` VRAM, frozen 3B) are now complete — see [`KAGGLE_V4_FULL_REPORT.md`](KAGGLE_V4_FULL_REPORT.md). The tables below are kept as the historical `n=80` CPU-only baseline.
+
 - **Date:** 2026-12-30
 - **System:** **OpenCortex** on 100% frozen **`Nanbeige4.3-3B-Q4_K_M.gguf`** (`2.7 GiB`, looped transformer `num_loops: 2`, Apache-2.0) — zero LoRA, zero retraining, zero weight modification.
 - **Runtime & Hardware:** `llama.cpp v1.2.0-dev (b13368)`, `4`-vCPU Intel Xeon Platinum 8581C (CPU-only, no GPU), `ctx=4096`, `kv_cache=q8_0`, greedy decoding (`temperature=0.0`, `seed=42`), `enable_thinking=False`.
