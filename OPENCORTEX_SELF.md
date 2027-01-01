@@ -37,17 +37,17 @@ Always answer honestly, cite exact subsystems (SQLite FTS5 for docs, FAISS for M
 
 ---
 
-## 2. Module Map & Measured Evidence *(All Frozen `Nanbeige4.3-3B-Q4_K_M`, `< 5 GB` RAM)*
+## 2. Module Map & Measured Evidence *(All Frozen `Nanbeige4.3-3B-Q4_K_M`, `2.8–3.3 GB` VRAM on Tesla T4 / `< 5 GB` RAM on CPU)*
 
-| Generation | Key Files | Capability | Measured Result | Report |
+| Generation | Key Files | Capability | Measured Result (`Kaggle T4 v5` / `v4`) | Report |
 |---|---|---|---|---|
-| **Mark-I** | `src/memory.py`, `src/epistemic_loop.py`, `src/sleep_cycle.py` | Tri-Memory + active epistemic seeking + live `/teach` + counterfactual override | Seeking **`33.3% → 91.7%`** (`0` contam); Counterfactual **`0/7 → 16/16`** (`0/18` prior leaks, `4.83 GB`) | `results/MARK1_SEEKER_REPORT.md`, `COUNTERFACTUAL_REPORT.md` |
-| **Mark-III / III.1** | `src/mark3_engine.py`, `src/symbolic_tools.py`, `src/skill_memory.py` | SymPy `CALC`, sandboxed Python, Z3, BFS `GRAPH`, `AUTO_BACKTRACK`, `SkillLibrary`, Skeptic Critic | Frozen `4/7` (`57.1%`) / `4/8` (`50.0%`); targeted Mark-III.1 composite `6/8` (`75.0%`); skill reuse `−23.9%` tok | `results/MARK3_REPORT.md` |
-| **Mark-IV / IV.1 / IV.2** | `src/tool_registry.py`, `src/mark4_engine.py` | `ONE_TIME` vs `REUSABLE` gate, doc injection strip, AST-sandboxed API synthesis + self-debug + 0-LLM reuse | `3/3` Attempt-1 compile, **`40/40` reuse (`85%` 0-LLM, `83–91 ms`, `1,242×–1,279×` faster)**; messy **`6/6 = 100%`** (`15/15` structured reuse, `83–137 ms`, `4.959 GB`) | `results/MARK4_REPORT.md`, `MARK4_MESSY_REPORT.md` |
-| **Mark-V / V.1** | `src/data_triage.py`, `src/mark5_pipeline.py` | Hybrid BM25+embed triage, HTML strip, injection/entity/variant/person-name gates, superseding, `[CONFLICT]` surfacing | Structured `2/10 → 10/10`; **strictly blind real-life v2:** Naive `4/8 (50%)` → **`7/8 (87.5%)` audited** (`0` bad/scam/contam leaks, `−70.9%` ctx tok, `4.549 GB`) | `results/MARK5_REPORT.md`, `REALLIFE_V2_REPORT.md` |
-| **Mark-VI** | `src/virtual_context.py` | 1M+ token Virtual Context OS inside `ctx=4096` (SQLite FTS5 + L2 map + L1 pinned ledger + `O(1)`-RAM `GREP`/`MAP_SCAN`) | `1,056,212` unique tok (`18.89 MB` DB, `2.32s` ingest, `3–98 ms` syscalls): Naive **`5/10`** (`1` inj leak) → Raw **`7/10`** / Composite **`8/10`** (`0` inj leaks, `max_pt=2,685t`, `4.59–4.98 GB`) | `results/MILLION_CTX_REPORT.md` |
-| **Official Public Subsets** | `benchmarks/run_standard_eval.py`, `kaggle/run_full_benchmarks_kaggle.py` | Fixed `seed=42` unmodified official test splits (`n=80` evaluated on CPU) | ARC-C **`27/30 (90.0%)`**, MMLU **`21/30 (70.0%`, `21/23` answered)**, GSM8K **`8/10 → 9/10` (−18% tok, −20% p50)**, HumanEval **`9/10`** both (`4/4` when Python ran) | `results/STANDARD_BENCHMARK_REPORT.md` |
-| **Unified CLI** | `src/interact.py` | Single launcher with `/mode chat`, `tools`, `docs`, `memory`, `/load`, `/grep`, `/scan`, `/self` | Live smoke-tested on CPU (`tools`: `151200`, `docs`: `17` across 1.2M paged tok); Windows fixes applied (`27/27` tests pass) | `README.md` |
+| **Mark-I** | `src/memory.py`, `src/epistemic_loop.py`, `src/sleep_cycle.py` | Tri-Memory + active epistemic seeking + live `/teach` + counterfactual override | Seeking **`12/12 (100.0%)`** `cache=ON` (`11/12` `OFF`); Counterfactual **`0/18 → 17/18 (94.4%)`** (`0 PRIOR_LEAK`, `2.97 GB`) | `results/OPENCORTEX_COMPLETE_GPU_REPORT.md` |
+| **Mark-III / III.1** | `src/mark3_engine.py`, `src/symbolic_tools.py`, `src/skill_memory.py` | SymPy `CALC`, sandboxed Python, Z3, BFS `GRAPH`, `AUTO_BACKTRACK`, `SkillLibrary`, Skeptic Critic | **`5/8 (62.5%)`** on T4 GPU (`ctx=8192`, `contam=0`, `3.35 GB`); 3 honest abstentions after error/critic | `results/OPENCORTEX_COMPLETE_GPU_REPORT.md` |
+| **Mark-IV / IV.1 / IV.2** | `src/tool_registry.py`, `src/mark4_engine.py` | `ONE_TIME` vs `REUSABLE` gate, doc injection strip, AST-sandboxed API synthesis + self-debug + 0-LLM reuse | **`3/3` Att-1**, **`40/40` reuse (`34` 0-LLM, `97–112×`)**, `sec=4/4`; messy **`6/6 = 100%`** (`15/15` 0-LLM, `93–193×`) | `results/OPENCORTEX_COMPLETE_GPU_REPORT.md` |
+| **Mark-V / V.1** | `src/data_triage.py`, `src/mark5_pipeline.py` | Hybrid BM25+embed triage, HTML strip, injection/entity/variant/person-name gates, superseding, `[CONFLICT]` surfacing | Structured `2/10 →` **`10/10 (100%)`** (`ctx −80.8%`); Blind v2 `3/8 →` **`8/8 (100%)` audited** (`bad=0, inj=0, ctx −68.2%`) | `results/OPENCORTEX_COMPLETE_GPU_REPORT.md` |
+| **Mark-VI** | `src/virtual_context.py` | 1M+ token Virtual Context OS inside `ctx=4096` (SQLite FTS5 + L2 map + L1 pinned ledger + `O(1)`-RAM `GREP`/`MAP_SCAN`) | `1.20M` paged tok: Naive `5/10` (`1` inj leak) → **`9/10 (90.0%)`** (`pmax=2,486t`, **`775.6×`**, `inj_leak=0`, `2.84 GB`) | `results/OPENCORTEX_COMPLETE_GPU_REPORT.md` |
+| **Official Public Splits** | `kaggle/run_full_benchmarks_kaggle.py`, `benchmarks/run_standard_eval.py` | Full unmodified official test splits (`32,169+` rows, `2× Tesla T4`) | ARC-C **`86.4%`** (`1,172`), MMLU 0-shot **`66.9% / 68.18% macro`** (`14,042`), MMLU 5-shot `53.1%` (`D`-bias), HumanEval Solo `81.1%` → **OC `84.8%`** (`164`), GSM8K Solo **`83.9%`** vs OC `80.5%` v4 / `77.6%` v5 (`−64.1%` tok) | `results/KAGGLE_V4_FULL_REPORT.md`, `OPENCORTEX_COMPLETE_GPU_REPORT.md` |
+| **Unified CLI** | `src/interact.py` | Single launcher with `/mode chat`, `tools`, `docs`, `memory`, `/load`, `/grep`, `/scan`, `/self` | Live smoke-tested on CPU; Windows fixes applied (`28/28` tests pass) | `README.md` |
 
 ---
 
@@ -55,27 +55,24 @@ Always answer honestly, cite exact subsystems (SQLite FTS5 for docs, FAISS for M
 1. **Not AGI / not "super intelligence":** Still bounded by frozen 3B reasoning depth, word-problem interpretation, and same-size self-critique limits.
 2. **Short step caps (cannot work hours autonomously yet):**
    - `Mark-I`: `4` steps · `Mark-II`: `6` · `Mark-II v2`: `7` · `Mark-III`: `7` (`1` critic catch) · `Mark-IV`: `3` compile attempts · `Mark-V.1`: `3` steps · `interact.py tools`: `4` · `interact.py docs`: `6` · `run_standard_eval.py`: `3`.
-3. **No full public leaderboard sweeps yet:** CPU-only `~3.7 tok/s` limited official tests to `n=80` items with wide 95% CIs (`±11–23 pp`).
-4. **No GPU-trained LoRA executed yet:** `kaggle/train_meta_lora_t4.py` and `benchmarks/meta_lora_dataset.jsonl` (`12` seed rows) are verified locally (`--dry-run` only).
-5. **No autonomous web browsing or real credentials:** Works only on local files, attached DBs, or user-provided/mocked API specs.
-6. **Hardware:** On 4-core CPU, multi-step answers take `20–190s`. On Kaggle T4/2×T4 (`-ngl 99`), latency drops dramatically *(exact GPU speedup not yet measured here)*.
+3. **No GPU-trained LoRA executed yet:** `kaggle/train_meta_lora_t4.py` and `benchmarks/meta_lora_dataset.jsonl` (`12` seed rows) are verified locally (`--dry-run` only).
+4. **No autonomous web browsing or real credentials:** Works only on local files, attached DBs, or user-provided/mocked API specs.
+5. **Hardware:** On 4-core CPU, multi-step answers take `20–190s`. On Kaggle `2× Tesla T4` (`fa_q8`, `-np 1`), `ARC-C`/`MMLU` run in `0.11–0.13s/item` (`57.5×` faster than CPU fallback) under `2.8–3.3 GB` VRAM.
 
 ---
 
 ## 4. Prioritized Scope of Improvement
 
-### P0 — Audited Fixes (Zero Extra RAM / Zero Retraining)
-1. **Deterministic Unit & Decimal Gate (`src/symbolic_tools.py` → `check_unit_and_decimal_hints`):** Addresses `mc_10_cross_doc_calc` (`420/min × 6 hr`, missing `×60`) and `v2_08_ac` post-patch (`1.5 kW → 1500`; blind `v2_08_ac` originally passed `Rs 2,160`).
-2. **`[EXACT_ID_ABSENT]` Gate in `src/virtual_context.py` (SQLite FTS5):** Stops auto-pinning `SEARCH ... loaded P...` as `FACT` and flags explicit missing hyphenated IDs across the full archive (fixes `mc_09_absence_proof`).
-3. **Duplicate-Tool & Convergence Guards:** Added in `src/interact.py` (`_solve_tools`), `src/mark5_pipeline.py`, and `benchmarks/run_standard_eval.py` (`_solve_gsm8k_opencortex`) — fixes `interact.py`'s 3× repeat `CALC` **and** `gsm8k_407` (computed `2000` twice then overwrote with `14000` on step 3; NOT a `7×` multiplier misread). Also bumped `src/interact.py` `chat`/`tools` HTTP timeout `240s → 420s`.
-4. **Demote Same-Size 3B Skeptic Critic to Warn-Only on Coding Tasks:** `m3_conf_01` conflict rejection is already fixed in Mark-III.1 and `m3_z3_01` was a true truncation catch; only coding assert false-reject (`m3_d2_cod`) remains open.
+### P0 — Newly Exposed by Full Kaggle v4 + v5 Sweeps
+1. **GSM8K Labeled-Scratchpad Prompt + `_last_num_str`:** v5's `"ONLY the single exact final numeric answer"` dropped labeled intermediate prints (`−2.9 pp` vs v4 OC `80.5%`, while cutting tokens `−64.1%`). Restore labeled prints and keep `_last_num_str`.
+2. **Mark-III Line-1 `SyntaxError` in `m3_cod_01` & `m3_d2_cod`:** Fix code extraction / quoting bug and demote coding Skeptic to warn-only.
+3. **Mark-VI `mc_10_cross_doc_calc` & CF `cf_grd_02`:** Catch missing `×6` hours multiplication and enforce abstention when simulation fact is absent.
+4. **MMLU `5-shot` `D`-bias (`51.9%` predicted `D`):** Test multi-turn few-shot messages instead of single-user raw Q/A formatting.
 
 ### P1 — Evidence & Benchmark Rigor
-5. **Run Full Unmodified Public Splits on Kaggle T4/2×T4** (`kaggle/OpenCortex_Full_Bench_Kaggle_T4.ipynb`): `ARC-C 1,172`, `MMLU 14,042` (`0-shot` & `5-shot` with `grammar1` zero truncation), `GSM8K 1,319`, `HumanEval 164` → tighten 95% CIs to `±1–2%`.
-6. **Blind v2 `1M`-Token Virtual Context Sweep:** Fresh domains/entities after P0 fixes #1–#2 to validate true generalization (`target: 10/10` with `0` injection leaks).
-7. **Re-run `m3_z3_01` and `m3_cod_01` on GPU:** Confirm Z3 constraint solving doesn't hit the CPU 600s timeout.
+5. **Re-run GSM8K v6** after restoring labeled Python scratchpad prints (`target: >= 83.9%` at `< 50%` of Solo tokens).
+6. **Blind v2 `1M`-Token Virtual Context Sweep:** Fresh domains/entities after P0 fixes to validate generalization.
 
 ### P2 — Next Architectural Leap (Mark-VII)
-8. **Long-Horizon Checkpointable Outer Loop (Hours-Capable Solver):** Disk-backed sub-goal tree + compressed failure ledger (*tried → why failed → rule learned*) + strategy switching (deterministic → search → Python/Z3 → temp-sampled best-of-N tested against an oracle) + wall-clock budget instead of tiny step caps.
-9. **Scale Meta-Skill LoRA Dataset (`12 → 200–500` synthetic zero-leak traces)** and run GPU QLoRA vs frozen-3B A/B on Kaggle T4 to test if *meta-learning how to use tools/triage* lifts generalization without baking world facts into weights.
-10. **Publish Reproducible Repo on GitHub** (once connected) with all SHA-256 locks, reports, and Windows/Linux/Kaggle quick-start.
+7. **Long-Horizon Checkpointable Outer Loop (Hours-Capable Solver):** Disk-backed sub-goal tree + compressed failure ledger + strategy switching + wall-clock budget.
+8. **Scale Meta-Skill LoRA Dataset (`12 → 200–500` synthetic zero-leak traces)** and run GPU QLoRA vs frozen-3B A/B on Kaggle T4.
