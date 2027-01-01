@@ -348,7 +348,12 @@ class ToolRegistry:
         req = tool_rec.get("params") or []
         if not req:
             return {}
-        _BAD_VALS = {"the", "a", "an", "my", "is", "are", "ka", "ki", "ke", "check", "status", "today", "now", "abhi"}
+        _BAD_VALS = {
+            "the", "a", "an", "my", "is", "are", "ka", "ki", "ke", "aur", "batao", "check",
+            "status", "today", "now", "abhi", "report", "update", "alert", "rain", "for",
+            "in", "of", "on", "to", "what", "how", "please", "pls", "get", "show", "give",
+        }
+        trig_words = {w for trig in (tool_rec.get("triggers") or []) for w in re.findall(r"[a-z0-9_]+", trig.lower()) if len(w) >= 3}
         out: dict[str, Any] = {}
         for pname in req:
             val: str | None = None
@@ -368,7 +373,8 @@ class ToolRegistry:
                     m = re.search(tpat, query, re.I)
                     if m:
                         cand = (m.group(1) if m.groups() else m.group(0)).strip()
-                        if cand and cand.lower() not in _BAD_VALS:
+                        cl = cand.lower()
+                        if cand and cl not in _BAD_VALS and cl not in trig_words:
                             val = cand
                             break
             if not val:
@@ -383,6 +389,7 @@ class ToolRegistry:
             return
         kv_map = rec.setdefault("known_values", {})
         tpl_map = rec.setdefault("learned_templates", {})
+        trig_words = {w for trig in (rec.get("triggers") or []) for w in re.findall(r"[a-z0-9_]+", trig.lower()) if len(w) >= 4}
         changed = False
         q = (query or "").strip()
         for pname, raw_v in (params or {}).items():
@@ -393,7 +400,7 @@ class ToolRegistry:
             if all(v.lower() != val.lower() for v in vals) and len(vals) < 64:
                 vals.append(val)
                 changed = True
-            # Learn a simple 1-2 word neighbor template so unseen values reuse at 0 LLM calls!
+            # Learn 1-2 word neighbor templates (plus 1-anchor trigger template) so unseen values reuse at 0 LLM calls!
             m = re.search(rf"(?<![A-Za-z0-9_]){re.escape(val)}(?![A-Za-z0-9_])", q, re.I)
             if not m:
                 continue
@@ -407,14 +414,17 @@ class ToolRegistry:
                 cands.append(rf"\b([A-Za-z0-9_\-]+)\s+{re.escape(after[0])}\s+{re.escape(after[1])}\b")
             if len(before) >= 2:
                 cands.append(rf"\b{re.escape(before[0])}\s+{re.escape(before[1])}\s+([A-Za-z0-9_\-]+)\b")
+            if after and re.sub(r"[^a-z0-9_]", "", after[0].lower()) in trig_words:
+                cands.append(rf"\b([A-Za-z0-9_\-]+)\s+{re.escape(after[0])}\b")
+            if before and re.sub(r"[^a-z0-9_]", "", before[-1].lower()) in (trig_words | {"for", "in", "of"}):
+                cands.append(rf"\b{re.escape(before[-1])}\s+([A-Za-z0-9_\-]+)\b")
             for c in cands:
-                if c not in tpls and len(tpls) < 16:
+                if c not in tpls and len(tpls) < 20:
                     try:
                         mc = re.search(c, q, re.I)
                         if mc and mc.group(1).lower() == val.lower():
                             tpls.append(c)
                             changed = True
-                            break
                     except re.error:
                         continue
         if changed:

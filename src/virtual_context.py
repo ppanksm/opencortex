@@ -1047,6 +1047,7 @@ class VirtualContextAgent:
         seen_calls: set[tuple[str, str]] = set()
         seen_calc_vals: dict[str, Any] = {}
         warned_unit_exprs: set[str] = set()
+        last_rejected_calc: tuple[str, str, str] | None = None  # (expr, val, suggested_expr)
         evidence_corpus = active_text
         loop_guard_hits = 0
         trace: list[dict[str, Any]] = []
@@ -1054,6 +1055,16 @@ class VirtualContextAgent:
         total_out_tok = 0
         final_answer = ""
         final_action = "ANSWER"
+
+        def _suggest_unit_fix(expr_s: str, hints: list[str]) -> str:
+            joined = " ".join(hints)
+            if "* 3600" in joined:
+                return f"({expr_s}) * 3600"
+            if "* 60" in joined:
+                return f"({expr_s}) * 60"
+            if "* 24" in joined:
+                return f"({expr_s}) * 24"
+            return ""
 
         for step in range(1, self.max_steps + 1):
             # Guarantee prompt fits cleanly inside ctx_window with generation headroom
@@ -1087,9 +1098,23 @@ class VirtualContextAgent:
             raw = strip_think_tags(res["content"] or "").strip()
             parsed = parse_vc_action(raw)
             act, pay = parsed["action"], parsed["payload"]
-            call_key = (act, re.sub(r"\s+", " ", pay.lower())[:120])
+            if act in ("SEARCH", "PIN"):
+                toks = sorted({t for t in re.findall(r"[a-z0-9_\-]+", pay.lower()) if len(t) >= 3})
+                call_key = (act, " ".join(toks)[:120] if toks else re.sub(r"\s+", " ", pay.lower())[:120])
+            else:
+                call_key = (act, re.sub(r"\s+", " ", pay.lower())[:120])
 
             if act in ("ANSWER", "ABSTAIN"):
+                if act == "ANSWER" and last_rejected_calc is not None and step < self.max_steps:
+                    r_expr, r_val, r_sug = last_rejected_calc
+                    sug_msg = f" Run `CALC: {r_sug}` first!" if r_sug else " Re-run CALC with corrected units first!"
+                    banner = (
+                        f"*** [ANSWER_BLOCKED_UNIT_CHECK] Cannot accept ANSWER while rejected CALC '{r_expr} = {r_val}' "
+                        f"has an unresolved unit mismatch.{sug_msg} ***"
+                    )
+                    active_text = banner + "\n\n" + active_text
+                    trace.append({"step": step, "action": "ANSWER_BLOCKED_UNIT", "summary": f"{r_expr} -> {r_sug or 'fix_units'}"})
+                    continue
                 final_action = act
                 final_answer = pay
                 trace.append({"step": step, "action": act, "summary": pay[:100]})
@@ -1097,7 +1122,11 @@ class VirtualContextAgent:
 
             if act in ("SEARCH", "GREP", "READ_NEXT", "READ_PREV", "MAP_SCAN", "PIN", "CALC") and call_key in seen_calls:
                 loop_guard_hits += 1
-                if act == "CALC" and pay in seen_calc_vals:
+                if act == "CALC" and last_rejected_calc is not None and pay == last_rejected_calc[0]:
+                    r_expr, r_val, r_sug = last_rejected_calc
+                    sug_msg = f" Run `CALC: {r_sug}` instead!" if r_sug else " Fix the units and run a new CALC!"
+                    extra_msg = f" REJECTED by UNIT_CHECK — do NOT use {r_val}!{sug_msg}"
+                elif act == "CALC" and pay in seen_calc_vals:
                     extra_msg = f" Already computed {pay} = {seen_calc_vals[pay]} — emit ANSWER: now!"
                 elif act == "PIN":
                     extra_msg = " Already pinned in PINNED_LEDGER — emit ANSWER: now if ready!"
@@ -1191,10 +1220,14 @@ class VirtualContextAgent:
                     unit_hints = check_unit_and_decimal_hints(evidence_corpus + "\n" + ledger.render(), pay, query) if pay not in warned_unit_exprs else []
                     if unit_hints:
                         warned_unit_exprs.add(pay)
-                        banner = f"*** [CALC_REJECTED_UNIT_CHECK] {pay} = {val}\n" + "\n".join(unit_hints) + " ***"
+                        sug = _suggest_unit_fix(pay, unit_hints)
+                        last_rejected_calc = (pay, str(val), sug)
+                        sug_line = f"\nTry: CALC: {sug}" if sug else ""
+                        banner = f"*** [CALC_REJECTED_UNIT_CHECK] {pay} = {val}\n" + "\n".join(unit_hints) + sug_line + " ***"
                         active_text = banner + "\n\n" + active_text
                         trace.append({"step": step, "action": "UNIT_CHECK", "summary": f"{pay}={val} -> {unit_hints[0][:60]}"})
                     else:
+                        last_rejected_calc = None
                         banner = f"*** [CALC_OK] {pay} = {val} -> Verified exact value! Emit ANSWER: now citing {val} and the page IDs below. ***"
                         active_text = banner + "\n\n" + active_text
                         ledger.add(f"CALC {pay} = {val}", kind="calc", step=step, priority=3)
@@ -1209,6 +1242,7 @@ class VirtualContextAgent:
                 tag = "PYTHON_OK" if ok else "PYTHON_ERR"
                 active_text = f"[{tag}] {out}"
                 if ok and out.strip():
+                    last_rejected_calc = None
                     ledger.add(f"PYTHON result = {out.strip()[:120]}", kind="calc", step=step, priority=3)
                 trace.append({"step": step, "action": tag, "summary": out[:60]})
                 continue

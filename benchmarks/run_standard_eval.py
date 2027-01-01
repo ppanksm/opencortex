@@ -94,12 +94,89 @@ def _extract_py_code(text: str, prompt: str, entry_point: str) -> str:
     return prompt + "\n" + code
 
 
+def _prompt_preamble_without_entry(prompt: str, code: str, entry_point: str) -> str:
+    """Keep prompt imports and helper defs/classes not redefined in `code` (fixes HumanEval/38, 50, etc.)."""
+    import ast
+    src = prompt or ""
+    try:
+        tree = ast.parse(src)
+        code_defs: set[str] = set()
+        try:
+            ct = ast.parse(code)
+            for node in ct.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    code_defs.add(node.name)
+                elif isinstance(node, ast.Import):
+                    for a in node.names:
+                        code_defs.add(a.asname or a.name.split(".")[0])
+                elif isinstance(node, ast.ImportFrom):
+                    for a in node.names:
+                        if a.name != "*":
+                            code_defs.add(a.asname or a.name)
+        except SyntaxError:
+            pass
+        lines = src.splitlines()
+        keep: list[str] = []
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if node.name == entry_point or node.name in code_defs:
+                    continue
+                seg = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+                keep.append(seg)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                seg = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+                keep.append(seg)
+        return "\n\n".join(keep)
+    except SyntaxError:
+        return "\n".join(ln for ln in src.splitlines() if ln.startswith(("from ", "import ")))
+
+
+def _find_undefined_names(full_src: str) -> list[str]:
+    """Use Python's real symtable compiler pass to catch undefined globals/imports (e.g. re, gcd)."""
+    import ast
+    import builtins
+    import symtable
+    try:
+        tree = ast.parse(full_src)
+    except SyntaxError:
+        return []
+    # Skip check if star-import is present (symbols unknown statically)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and any(a.name == "*" for a in node.names):
+            return []
+    try:
+        top = symtable.symtable(full_src, "<candidate>", "exec")
+    except SyntaxError:
+        return []
+    defined = set(dir(builtins))
+    for sym in top.get_symbols():
+        if sym.is_assigned() or sym.is_imported() or sym.is_namespace() or sym.is_parameter():
+            defined.add(sym.get_name())
+    missing: list[str] = []
+    seen_m: set[str] = set()
+
+    def _walk_tbl(tbl: symtable.SymbolTable, is_top: bool) -> None:
+        for sym in tbl.get_symbols():
+            name = sym.get_name()
+            if sym.is_referenced() and name not in defined and name not in seen_m:
+                if (is_top and not (sym.is_assigned() or sym.is_imported() or sym.is_namespace())) or (
+                    not is_top and sym.is_global() and not sym.is_assigned()
+                ):
+                    missing.append(name)
+                    seen_m.add(name)
+        for ch in tbl.get_children():
+            _walk_tbl(ch, False)
+
+    _walk_tbl(top, True)
+    return missing
+
+
 def _run_humaneval_test(prompt: str, code: str, test_src: str, entry_point: str) -> tuple[bool, str]:
     full = f"{prompt}\n\n{code}\n\n{test_src}\n\ncheck({entry_point})\nprint('HE_PASS_OK')\n"
-    # If code already contains full def matching entry_point, avoid duplicate def shadowing issues
+    # If code already contains full def matching entry_point, keep imports + helper defs without shadowing entry_point
     if f"def {entry_point}" in code:
-        imports = "\n".join(ln for ln in prompt.splitlines() if ln.startswith(("from ", "import ")))
-        full = f"{imports}\n\n{code}\n\n{test_src}\n\ncheck({entry_point})\nprint('HE_PASS_OK')\n"
+        preamble = _prompt_preamble_without_entry(prompt, code, entry_point)
+        full = f"{preamble}\n\n{code}\n\n{test_src}\n\ncheck({entry_point})\nprint('HE_PASS_OK')\n"
     with tempfile.TemporaryDirectory(prefix="oc_he_") as td:
         try:
             proc = subprocess.run([sys.executable, "-I", "-c", full], cwd=td, capture_output=True, text=True, timeout=6.0)
@@ -147,13 +224,16 @@ def _extract_docstring_doctests(prompt: str) -> list[tuple[str, str]]:
 
 
 def _verify_humaneval_candidate(prompt: str, code: str, entry_point: str, doctests: list[tuple[str, str]]) -> tuple[bool, str, bool]:
-    """Return (ok, error_msg, had_runtime_check). Runs syntax compile + prompt doctests only."""
-    imports = "\n".join(ln for ln in prompt.splitlines() if ln.startswith(("from ", "import ")))
-    full = f"{imports}\n\n{code}" if f"def {entry_point}" in code else f"{prompt}\n\n{code}"
+    """Return (ok, error_msg, had_runtime_check). Runs syntax, undefined-name, and prompt doctests only."""
+    preamble = _prompt_preamble_without_entry(prompt, code, entry_point)
+    full = f"{preamble}\n\n{code}" if f"def {entry_point}" in code else f"{prompt}\n\n{code}"
     try:
         compile(full, "<candidate>", "exec")
     except SyntaxError as exc:
         return False, f"SyntaxError: {exc.msg} (line {exc.lineno})", False
+    undef = _find_undefined_names(full)
+    if undef:
+        return False, f"NameError: undefined name(s) {undef} — add missing import or helper definition", False
     if not doctests:
         return True, "syntax_ok", False
     checks = []

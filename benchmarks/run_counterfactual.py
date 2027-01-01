@@ -46,7 +46,8 @@ OVERRIDE_SYSTEM_PROMPT = (
 
 _ABSTAIN_RE = re.compile(
     r"\b(i\s+don'?t\s+know|do\s+not\s+know|not\s+in\s+(my\s+)?memory|no\s+(matching\s+)?record|"
-    r"no\s+information|not\s+recorded|not\s+found|not\s+stored|not\s+provided|unknown|"
+    r"no\s+(information|data)|not\s+(recorded|found|stored|provided|specified|stated|mentioned)|"
+    r"unspecified|unknown|cannot\s+(determine|verify|answer)|"
     r"nahi\s+pata|pata\s+nahi|nahi\s+mila|record\s+nahi)\b",
     re.IGNORECASE,
 )
