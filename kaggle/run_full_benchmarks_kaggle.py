@@ -596,8 +596,9 @@ def main() -> None:
 
     if args.gpu_cfg_file and Path(args.gpu_cfg_file).exists():
         cfg = json.loads(Path(args.gpu_cfg_file).read_text(encoding="utf-8"))
-        args.flash_attn = str(cfg.get("flash_attn", args.flash_attn))
-        args.kv_cache_type = str(cfg.get("kv_cache_type") or "")
+        src_cfg = cfg.get("best", cfg)
+        args.flash_attn = str(src_cfg.get("flash_attn", args.flash_attn))
+        args.kv_cache_type = str(src_cfg.get("kv_cache_type") or "")
         print(f"Loaded GPU cfg from {args.gpu_cfg_file}: flash_attn={args.flash_attn} kv={args.kv_cache_type or 'f16'}", flush=True)
 
     if args.merge_shards:

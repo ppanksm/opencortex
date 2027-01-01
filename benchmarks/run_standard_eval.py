@@ -113,12 +113,80 @@ def _run_humaneval_test(prompt: str, code: str, test_src: str, entry_point: str)
             return False, str(exc)[:140]
 
 
+def _last_num_str(raw: str) -> str:
+    """Extract the last numeric token from a tool stdout line (fixes '60 minutes = 1.0 hours' -> '1.0')."""
+    s = (raw or "").strip()
+    if not s:
+        return ""
+    last_line = s.splitlines()[-1].strip()
+    matches = re.findall(r"[\-]?\$?\d[\d,]*(?:\.\d+)?", last_line)
+    if not matches:
+        return ""
+    return matches[-1].replace("$", "").replace(",", "")
+
+
+def _extract_docstring_doctests(prompt: str) -> list[tuple[str, str]]:
+    """Extract (expr, expected) doctest pairs from the input HumanEval prompt docstring (never reads hidden tests)."""
+    pairs: list[tuple[str, str]] = []
+    lines = (prompt or "").splitlines()
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith(">>> "):
+            expr = s[4:].strip()
+            if i + 1 < len(lines):
+                nxt = lines[i + 1].strip()
+                if nxt and not nxt.startswith((">>>", '"""', "'''", "...")):
+                    # Skip prose explanations; keep valid Python literals/expressions
+                    if re.match(r"^[\[\(\{\'\"\-0-9TFN]", nxt) and not nxt.lower().startswith(("true ", "false ", "for ", "note")):
+                        pairs.append((expr, nxt))
+                        i += 2
+                        continue
+        i += 1
+    return pairs[:6]
+
+
+def _verify_humaneval_candidate(prompt: str, code: str, entry_point: str, doctests: list[tuple[str, str]]) -> tuple[bool, str, bool]:
+    """Return (ok, error_msg, had_runtime_check). Runs syntax compile + prompt doctests only."""
+    imports = "\n".join(ln for ln in prompt.splitlines() if ln.startswith(("from ", "import ")))
+    full = f"{imports}\n\n{code}" if f"def {entry_point}" in code else f"{prompt}\n\n{code}"
+    try:
+        compile(full, "<candidate>", "exec")
+    except SyntaxError as exc:
+        return False, f"SyntaxError: {exc.msg} (line {exc.lineno})", False
+    if not doctests:
+        return True, "syntax_ok", False
+    checks = []
+    for expr, exp in doctests:
+        # Guard against non-expression expected lines
+        try:
+            compile(exp, "<exp>", "eval")
+            compile(expr, "<expr>", "eval")
+        except SyntaxError:
+            continue
+        checks.append(f"assert ({expr}) == ({exp}), f'got {{({expr})!r}} expected {{({exp})!r}} for {expr}'")
+    if not checks:
+        return True, "syntax_ok", False
+    script = f"{full}\n\n" + "\n".join(checks) + "\nprint('DT_OK')\n"
+    with tempfile.TemporaryDirectory(prefix="oc_dt_") as td:
+        try:
+            proc = subprocess.run([sys.executable, "-I", "-c", script], cwd=td, capture_output=True, text=True, timeout=4.0)
+            if proc.returncode == 0 and "DT_OK" in proc.stdout:
+                return True, "doctest_ok", True
+            lines = (proc.stderr or proc.stdout or "").strip().splitlines()
+            return False, (lines[-1] if lines else f"exit_{proc.returncode}")[:180], True
+        except subprocess.TimeoutExpired:
+            return False, "timeout", True
+        except Exception as exc:
+            return False, str(exc)[:160], True
+
+
 def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3, max_tokens: int = 448) -> tuple[str, int, float, int, list[dict[str, Any]]]:
     sys_p = (
         "You solve grade-school math problems using exact tools.\n"
         "Emit EXACTLY ONE plain-text action per turn (no JSON):\n"
         "1) CALC: <pure numeric expression, e.g. (16 - 3 - 4) * 2>\n"
-        "2) PYTHON:\n```python\n<Python snippet printing the exact numeric answer>\n```\n"
+        "2) PYTHON:\n```python\n<Python snippet printing ONLY the single exact final numeric answer>\n```\n"
         "3) ANSWER: #### <exact final numeric answer only>"
     )
     ev: list[str] = []
@@ -174,15 +242,18 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
             tools += 1
             ok, out = exec_symbolic_python(parsed["payload"], timeout_s=5.0)
             tag = "PYTHON_OK" if ok else "PYTHON_ERR"
-            out_last = out.strip().splitlines()[-1].strip() if (ok and out.strip()) else ""
-            ev.append(f"[{tag}] {out}" + (" -> Verified! Emit ANSWER: #### <exact number>." if ok else ""))
+            out_num = _last_num_str(out) if ok else ""
+            ev.append(
+                f"[{tag}] {out}"
+                + (f" -> Extracted final value: {out_num}. Emit ANSWER: #### {out_num}." if (ok and out_num) else "")
+            )
             trace.append({"step": step, "act": tag, "out": out[:80]})
-            if ok and out_last:
-                seen_tools[key] = out_last
-                last_ans = f"#### {out_last}"
-                if out_last in ok_nums:
+            if ok and out_num:
+                seen_tools[key] = out_num
+                last_ans = f"#### {out_num}"
+                if out_num in ok_nums:
                     break
-                ok_nums.append(out_last)
+                ok_nums.append(out_num)
             continue
         last_ans = parsed["answer"].strip() or raw
         trace.append({"step": step, "act": "ANSWER", "out": last_ans[:60]})
@@ -190,54 +261,66 @@ def _solve_gsm8k_opencortex(srv: LlamaServer, question: str, max_steps: int = 3,
     return last_ans, tot_tok, round(tot_lat, 3), tools, trace
 
 
-def _solve_humaneval_opencortex(srv: LlamaServer, prompt: str, entry_point: str, max_steps: int = 3, max_tokens: int = 512) -> tuple[str, int, float, int, list[dict[str, Any]]]:
-    sys_p = (
-        "You are an expert Python engineer solving a function specification.\n"
-        "Emit EXACTLY ONE plain-text action per turn:\n"
-        "1) PYTHON:\n```python\n<complete function implementation + 3-4 self-test assert lines + print('SELF_OK')>\n```\n"
-        "2) ANSWER:\n```python\n<complete verified function implementation>\n```"
-    )
-    ev: list[str] = []
+def _solve_humaneval_opencortex(srv: LlamaServer, prompt: str, entry_point: str, max_steps: int = 3, max_tokens: int = 768) -> tuple[str, int, float, int, list[dict[str, Any]]]:
+    """Clean Solo-first coding + deterministic syntax/docstring-doctest check + targeted repair only on failure."""
+    doctests = _extract_docstring_doctests(prompt)
     trace: list[dict[str, Any]] = []
     tot_tok = 0
     tot_lat = 0.0
     tools = 0
-    last_code = ""
-    for step in range(1, max_steps + 1):
-        hint = "Emit ANSWER: with the final complete ```python ... ``` code block now." if step == max_steps else "Test with PYTHON (asserts + print('SELF_OK')) or emit ANSWER:."
-        ev_blk = "\n".join(ev) if ev else "(none yet)"
-        user_p = f"SPECIFICATION:\n```python\n{prompt}\n```\n\nVERIFIED_RESULTS:\n{ev_blk}\n\nSTEP {step}/{max_steps}: {hint}"
-        res = srv.chat(
-            [{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
+
+    # Step 1: exact clean Solo prompt (avoids the v4 multi-turn wrapper regression)
+    step1_prompt = (
+        "Complete the following Python function. Output ONLY one ```python ... ``` "
+        f"code block containing the complete function.\n\n```python\n{prompt}\n```"
+    )
+    res = srv.chat(
+        [{"role": "user", "content": step1_prompt}],
+        max_tokens=max_tokens, temperature=0.0, seed=42,
+        chat_template_kwargs={"enable_thinking": False}, cache_prompt=False, timeout_s=240.0,
+    )
+    tot_tok += int(res["completion_tokens"])
+    tot_lat += float(res["latency_s"])
+    best_raw = strip_think_tags(res["content"] or "").strip()
+    cand_code = _extract_py_code(best_raw, prompt, entry_point)
+
+    ok, msg, ran_dt = _verify_humaneval_candidate(prompt, cand_code, entry_point, doctests)
+    if ran_dt or not ok:
+        tools += 1
+    trace.append({"step": 1, "act": "DRAFT_OK" if ok else "DRAFT_FAIL", "out": msg[:80]})
+    if ok:
+        return best_raw, tot_tok, round(tot_lat, 3), tools, trace
+
+    # Repair loop (only triggered when syntax or prompt docstring doctests actually failed)
+    last_err = msg
+    last_code_str = cand_code
+    for step in range(2, max_steps + 1):
+        tools += 1
+        fix_prompt = (
+            "Your previous Python solution failed verification.\n"
+            f"SPECIFICATION:\n```python\n{prompt}\n```\n\n"
+            f"PREVIOUS_CODE:\n```python\n{last_code_str}\n```\n\n"
+            f"ERROR:\n{last_err}\n\n"
+            "Fix the bug and output ONLY one ```python ... ``` code block containing the complete corrected function."
+        )
+        res2 = srv.chat(
+            [{"role": "user", "content": fix_prompt}],
             max_tokens=max_tokens, temperature=0.0, seed=42,
             chat_template_kwargs={"enable_thinking": False}, cache_prompt=False, timeout_s=240.0,
         )
-        tot_tok += int(res["completion_tokens"])
-        tot_lat += float(res["latency_s"])
-        raw = strip_think_tags(res["content"] or "").strip()
-        parsed = parse_raw_action(raw)
-        if parsed["action"] == "PYTHON":
-            tools += 1
-            code = parsed["payload"]
-            # Strip trailing asserts when saving fallback candidate code
-            fn_lines = [ln for ln in code.splitlines() if not ln.strip().startswith(("assert ", "print('SELF_OK'", 'print("SELF_OK"'))]
-            fn_only = "\n".join(fn_lines).strip()
-            ok, out = exec_symbolic_python(code, timeout_s=5.0)
-            tag = "PYTHON_OK" if ok else "PYTHON_ERR"
-            ev.append(f"[{tag}] {out}" + (" -> Self-tests passed! Emit ANSWER: with the complete function." if ok else " -> Fix the bug and retry."))
-            trace.append({"step": step, "act": tag, "out": out[:80]})
-            if ok and f"def {entry_point}" in fn_only:
-                last_code = f"```python\n{fn_only}\n```"
-                # Return cleanly once self-tests pass to avoid unnecessary regression edits
-                if "SELF_OK" in out:
-                    break
-            elif not last_code and f"def {entry_point}" in fn_only:
-                last_code = f"```python\n{fn_only}\n```"
-            continue
-        last_code = parsed["answer"].strip() or raw
-        trace.append({"step": step, "act": "ANSWER", "out": f"len={len(last_code)}"})
-        break
-    return last_code, tot_tok, round(tot_lat, 3), tools, trace
+        tot_tok += int(res2["completion_tokens"])
+        tot_lat += float(res2["latency_s"])
+        raw2 = strip_think_tags(res2["content"] or "").strip()
+        code2 = _extract_py_code(raw2, prompt, entry_point)
+        ok2, msg2, _ = _verify_humaneval_candidate(prompt, code2, entry_point, doctests)
+        trace.append({"step": step, "act": "REPAIR_OK" if ok2 else "REPAIR_FAIL", "out": msg2[:80]})
+        if ok2:
+            return raw2, tot_tok, round(tot_lat, 3), tools, trace
+        last_err = msg2
+        last_code_str = code2
+        if "SyntaxError" in msg and "SyntaxError" not in msg2:
+            best_raw = raw2
+    return best_raw, tot_tok, round(tot_lat, 3), tools, trace
 
 
 def main() -> None:
