@@ -37,6 +37,7 @@ from src.metrics import read_proc_memory_mb
 from src.skill_memory import SkillLibrary
 from src.symbolic_tools import check_unit_and_decimal_hints, exec_symbolic_python
 from src.tool_registry import ToolRegistry
+from src.mark7_horizon import Mark7HorizonRunner, MissionState
 from src.unified_cortex import UnifiedOpenCortex
 from src.verifier import strip_think_tags
 from src.virtual_context import PagedContextStore, VirtualContextAgent, _parse_map_scan_args
@@ -51,6 +52,12 @@ Modes:
   /mode tools                        Exact CALC (SymPy) + PYTHON sandbox loop
   /mode docs                         Mark-VI Virtual Context OS (1M+ tokens inside 4K window)
   /mode memory                       Mark-I Tri-Memory (/teach, /note, /facts, /sleep)
+
+Long-Horizon Missions (Mark-VII — checkpointable hours-capable loop):
+  /mission <goal>                    Start 60m checkpointed multi-step mission
+  /mission <Nm> | <goal>             Start N-minute mission (e.g. /mission 240m | build ...)
+  /mission-resume <checkpoint.json>  Resume a paused/stopped mission from disk
+  /mission-status <checkpoint.json>  Inspect sub-goals, attempts, and failure ledger
 
 Learn-to-Tool (Mark-IV):
   /tools                             List compiled reusable Python tools
@@ -466,6 +473,45 @@ def main() -> None:
                             cortex = UnifiedOpenCortex(srv, memory=state["memory"], skill_lib=state["skill_lib"], tool_registry=state["tool_registry"], store=state["store"], self_card=_load_self_card(), ctx_window=args.ctx, max_tokens=state["max_tokens"])
                             out = cortex.handle(req, api_doc=fp.read_text(encoding="utf-8", errors="ignore"))
                             print(f"OpenCortex [auto -> {out['route']}]> {out['answer']}\n  [META] prov={out['provenance']} lat={out['latency_s']:.2f}s\n")
+                elif cmd == "/mission":
+                    if not arg:
+                        print("Usage: /mission <goal>  OR  /mission <Nm> | <goal>\n")
+                    else:
+                        budget_s = 3600.0
+                        goal_txt = arg
+                        if "|" in arg:
+                            lhs, rhs = [x.strip() for x in arg.split("|", 1)]
+                            import re as _re
+                            mm = _re.fullmatch(r"(\d+(?:\.\d+)?)\s*m(?:in)?", lhs, _re.I)
+                            if mm and rhs:
+                                budget_s = max(30.0, float(mm.group(1)) * 60.0)
+                                goal_txt = rhs
+                        m_dir = mem_dir / "missions"
+                        m_dir.mkdir(parents=True, exist_ok=True)
+                        ckpt = m_dir / f"mission_{int(time.time())}.json"
+                        cortex = UnifiedOpenCortex(srv, memory=state["memory"], skill_lib=state["skill_lib"], tool_registry=state["tool_registry"], store=state["store"], self_card=_load_self_card(), ctx_window=args.ctx, max_tokens=state["max_tokens"], enable_thinking=state["think"])
+                        runner = Mark7HorizonRunner(cortex, ckpt, on_event=lambda m: print(f"  {m}", flush=True))
+                        res = runner.run(goal_txt, wall_budget_s=budget_s, persist_to_memory=(state["memory"] is not None))
+                        print(f"\n{res['report']}\n")
+                elif cmd == "/mission-resume":
+                    ckpt = Path(arg).expanduser()
+                    if not ckpt.exists():
+                        print(f"Checkpoint not found: {ckpt}\n")
+                    else:
+                        cortex = UnifiedOpenCortex(srv, memory=state["memory"], skill_lib=state["skill_lib"], tool_registry=state["tool_registry"], store=state["store"], self_card=_load_self_card(), ctx_window=args.ctx, max_tokens=state["max_tokens"], enable_thinking=state["think"])
+                        runner = Mark7HorizonRunner(cortex, ckpt, on_event=lambda m: print(f"  {m}", flush=True))
+                        res = runner.run(resume=True, persist_to_memory=(state["memory"] is not None))
+                        print(f"\n{res['report']}\n")
+                elif cmd == "/mission-status":
+                    ckpt = Path(arg).expanduser()
+                    if not ckpt.exists():
+                        print(f"Checkpoint not found: {ckpt}\n")
+                    else:
+                        st = MissionState.load(ckpt)
+                        print(f"Mission {st.mission_id} [{st.status}] elapsed={st.elapsed_s:.1f}s/{st.wall_budget_s:.0f}s attempts={st.total_attempts}/{st.max_total_attempts} tok={st.total_tokens}")
+                        for sg in st.subgoals:
+                            print(f"  - [{sg.status}] {sg.id}: {sg.title} (att={sg.attempts}, err={sg.last_error[:60]})")
+                        print()
                 elif cmd == "/load":
                     if not arg:
                         print("Usage: /load <file_or_folder>\n")
